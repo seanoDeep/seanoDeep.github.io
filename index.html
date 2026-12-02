@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="个人作品集网站">
+  <meta name="description" content="HaiBus 提供品牌与产品策略、Web 设计开发及自动化方案，让想法成为可落地的业务.">
+  <meta name="theme-color" content="#f7f8f6">
   <link rel="icon" href="img/yangshi.ico" type="image/x-icon">
   <title>Haibus / 不深</title>
   <link rel="stylesheet" href="css/style.css?v=3">
@@ -16,11 +17,9 @@
   <!-- ==================== 导航栏 ==================== -->
   <header class="header" id="header">
     <nav class="nav container">
-      <div style="display:flex;align-items:center;gap:10px;">
-  <!-- 商标图片，把src换成你的商标路径 -->
-        <img src="img/yangshi.ico" alt="商标" style="height:36px;">
-    <a href="#home" class="nav__logo">Hai<span>.</span>Bus</a> 
-  <!--         <span style="font-size:36px;font-weight:bold;color:#222;">Hai.Bus</span> -->
+      <div class="nav__brand">
+        <img src="img/yangshi.ico" alt="" width="36" height="36">
+        <a href="#home" class="nav__logo" aria-label="HaiBus 首页">Hai<span>.</span>Bus</a>
       </div>
 
  
@@ -59,7 +58,7 @@
           </a>
           <div class="collapse-inner">
             <ul class="nav__dropdown">
-              <li><a href="https://github.com/long1049329211/KeymouseGo" class="nav__dropdown-link" target="_blank"><i class="fab fa-github" aria-hidden="true"></i> 作品仓库</a></li>
+              <li><a href="https://github.com/long1049329211/KeymouseGo" class="nav__dropdown-link" target="_blank" rel="noopener noreferrer"><i class="fab fa-github" aria-hidden="true"></i> 作品仓库</a></li>
               <li><a href="#" class="nav__dropdown-link" id="nav-resume-download"><i class="fas fa-envelope" aria-hidden="true"></i> 简历下载</a></li>
               <li><a href="./img/ncai.txt" class="nav__dropdown-link"><i class="fas fa-ellipsis-h" aria-hidden="true"></i> 其他</a></li>
             </ul>
@@ -71,12 +70,12 @@
         <div class="nav__login" id="nav-login" title="登录 / 注册">
           <i class="fas fa-user-circle"></i>
         </div>
-        <div class="nav__toggle" id="nav-toggle">
-          <i class="fas fa-bars"></i>
-        </div>
-        <div class="nav__theme" id="theme-toggle">
-          <i class="fas fa-moon"></i>
-        </div>
+        <button class="nav__toggle" id="nav-toggle" type="button" aria-label="打开导航菜单" aria-controls="nav-menu" aria-expanded="false">
+          <i class="fas fa-bars" aria-hidden="true"></i>
+        </button>
+        <button class="nav__theme" id="theme-toggle" type="button" aria-label="切换到深色模式">
+          <i class="fas fa-moon" aria-hidden="true"></i>
+        </button>
       </div>
     </nav>
   </header>
@@ -87,30 +86,25 @@
       <div class="hero__bg"></div>
       <div class="hero__container container">
         <div class="hero__content">
-          <span class="hero__greeting">Hi~ </span>
-          <h1 class="hero__title">Welcome to Haibus</h1>
+          <span class="hero__greeting">让好想法成为可落地的业务</span>
+          <h1 class="hero__title">  Welcome to<br>HaiBus</h1>
           <div class="hero__typed">
             <span class="typed-text" id="typed-text"></span>
             <span class="typed-cursor">|</span>
           </div>
           <p class="hero__desc">
-			<p>个人的故事虽然诱人但容易误导，他们让你相信你的情况不同。然而没有市场需求、现金流枯竭、团队的矛盾、行业竞争、技术壁垒、政策限制与监管、营销亏损这些问题并不是能够用创造力解决的独特挑战
-			确认偏误、沉没成本谬误与乐观偏见、幸存者偏差将要引导你步入
-			深渊，你不是鲁莽;你很有野心。
-			当你以为一切的开销都显得合理，认为每一次拓展投入都是进步，殊不知野火 正在悄然蔓延...</p>
-			<P style="margin-bottom:20px;">我们致力于提前索引到这些问题，用多维度以及专业的能力为你提供最有利的解决方案</p>
-        
+            以务实、可验证的数字化方案，
+            帮助团队看清关键问题，让每一次投入都更接近业务目标.
           </p>
           <div class="hero__actions">
           		<!--href="#services"-->
-            <a href="./图片墙.html" class="btn btn--primary">查看更多</a>
-            <a href="#contact" class="btn btn--outline">联系我们</a>
+            <a href="#services" class="btn btn--primary">探索服务 <i class="fas fa-arrow-down" aria-hidden="true"></i></a>
+            <a href="#contact" class="btn btn--outline">发起合作</a>
           </div> 
           <div class="hero__social">
-            <a href="https://github.com/" title="GitHub" ><i class="fab fa-github"></i></a>
-            <a href="https://mail.qq.com/" title="Email"><i class="fa-solid fa-envelope"></i></a>
-            <a href="#" title="Twitter"><i class="fab fa-x-twitter"></i></a>
-            <a href="https://www.163gz.com/" title="163gz"><i class="fab fa-dribbble"></i></a>
+            <a href="https://github.com/long1049329211/KeymouseGo" title="GitHub 项目" target="_blank" rel="noopener noreferrer" aria-label="在新标签页打开 GitHub 项目"><i class="fab fa-github" aria-hidden="true"></i></a>
+            <a href="mailto:1049329211@qq.com" title="发送邮件" aria-label="发送邮件"><i class="fa-solid fa-envelope" aria-hidden="true"></i></a>
+            <a href="./图片墙.html" title="作品图集" aria-label="浏览作品图集"><i class="fas fa-images" aria-hidden="true"></i></a>
           </div>
         </div>
         <div class="hero__image">
@@ -119,16 +113,16 @@
             <!-- 3D 卡牌轮播 -->
             <div class="hero__carousel" id="hero-carousel">
               <div class="hero__carousel-stage" id="hero-carousel-stage">
-                <div class="hero__carousel-card active" data-index="0" data-category="brand" data-href="#services" data-target="anchor">
+                <div class="hero__carousel-card active" data-index="0" data-category="brand" data-href="#services" data-target="anchor" role="link" tabindex="0" aria-label="查看资源对接服务">
                   <div class="hero__carousel-card-inner">
-                    <img src="https://images.unsplash.com/photo-1561070791-2526d30994b5?w=600&h=450&fit=crop" alt="品牌设计">
+                    <img src="https://images.unsplash.com/photo-1561070791-2526d30994b5?w=600&h=450&fit=crop" alt="品牌设计工作台" fetchpriority="high">
                     <div class="hero__carousel-card-body">
                       <h4>资源对接</h4>
                       <span>衔接优质资源，赋能业务发展</span>
                     </div>
                   </div>
                 </div>
-                <div class="hero__carousel-card" data-index="1" data-category="web" data-href="#services" data-target="anchor">
+                <div class="hero__carousel-card" data-index="1" data-category="web" data-href="#services" data-target="anchor" role="link" tabindex="-1" aria-hidden="true" aria-label="查看企业服务">
                   <div class="hero__carousel-card-inner">
                     <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=450&fit=crop" alt="Web 开发">
                     <div class="hero__carousel-card-body">
@@ -137,7 +131,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="hero__carousel-card" data-index="2" data-category="ui" data-href="#services" data-target="anchor">
+                <div class="hero__carousel-card" data-index="2" data-category="ui" data-href="#services" data-target="anchor" role="link" tabindex="-1" aria-hidden="true" aria-label="查看前端与 App 服务">
                   <div class="hero__carousel-card-inner">
                     <img src="https://images.unsplash.com/photo-1545235617-9465d2a55698?w=600&h=450&fit=crop" alt="UI/UX">
                     <div class="hero__carousel-card-body">
@@ -146,7 +140,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="hero__carousel-card" data-index="3" data-category="web" data-href="zhuanj.html" data-target="url">
+                <div class="hero__carousel-card" data-index="3" data-category="web" data-href="./图片墙.html" data-target="url" role="link" tabindex="-1" aria-hidden="true" aria-label="浏览科研拓展图集">
                   <div class="hero__carousel-card-inner">
                     <img src="./img/IMG_1689.png" alt="666">
                     <div class="hero__carousel-card-body">
@@ -155,7 +149,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="hero__carousel-card" data-index="4" data-category="web" data-href="love/index.html" data-target="url">
+                <div class="hero__carousel-card" data-index="4" data-category="web" data-href="love/index.html" data-target="url" role="link" tabindex="-1" aria-hidden="true" aria-label="查看星轨漫游 3D 作品">
                   <div class="hero__carousel-card-inner">
                     <img src="https://vasturiano.github.io/globe.gl/example/airline-routes/preview.png" alt="Globe 3D 可视化">
                     <div class="hero__carousel-card-body">
@@ -191,25 +185,25 @@
         <span class="section__subtitle">Who I Am</span>
         <div class="about__grid">
           <div class="about__image">
-            <video id="about-video" src="https://tx-safety-video.acfun.cn/mediacloud/acfun/acfun_video/hls/tCwcHozxnfCWqs1ERnOmdm7UT11Z84VnRifWQ1jyl9Jiq6IooRwz2zhnobzrrU2g.m3u8?pkey=ABAg6qbUEkzDofYspOQiOzB6PEv_ouLjShp4vltaHoizsHc6djnbY-wrgzL7rZEis8KZTlmeIpqOITeKsIPXxnhq4F_YyW2n6T23P7qfb3Rn9xlvKeroeT-OQFEJOW2Si5RjuBjbM_daTIA0NDhG6mmDbLz8FJXikD0aLXInopRULG7oqQBFzXVsqo5ruAuMdq5UieMcE_tlpzt0AYoksPcvv_Nkm_pbWUvlL2SZKv1m4W_UgYKr4Yo-nSu46A3uRKA&safety_id=AAKSAbeVWItBp5FdI4WNHL4D" autoplay muted loop playsinline webkit-playsinline preload="auto" aria-label="团队展示视频"></video>
+            <img src="./img/IMG_1689.webp" alt="团队成员在户外进行实地观察" width="1021" height="1365" fetchpriority="high">
           </div>
           <div class="about__content">
             <h3>山不在高有仙则名，水不在深有龙则灵</h3>
             <p class="duanluo">
-              自2022年10月起，先后服务于华某科技有限公司、招商银行某分中心、上海某房地产经纪有限公司、某县直政府部门办公室。
+              自2022年10月起，先后服务于华某科技有限公司、招商银行某分中心、上海某房地产经纪有限公司、某县直政府部门办公室.
             </p>
             <p class="duanluo">
-              拥有生产<b>技术文档撰写</b>能力，自动化编排与生产。两段头部企业<b>营销岗位</b>从业经历，深耕市场一线，具备成熟客户对接、业务拓展与商务沟通能力；兼具办公室综合事务实操经验，
-              熟练掌握公文撰写、材料整理、日常统筹等文职工作。<b>计算机专业</b>功底扎实，可独立完成数据整理、系统操作、办公工具高效运用，能够兼顾业务开拓与内勤文字类工作。
-              学习适应能力强，兼具销售岗位的沟通攻坚能力与行政办公的严谨细致，执行力突出，责任心强，可快速适配复合型工作需求。
+              拥有生产<b>技术文档撰写</b>能力，自动化编排与生产.两段头部企业<b>营销岗位</b>从业经历，深耕市场一线，具备成熟客户对接、业务拓展与商务沟通能力；兼具办公室综合事务实操经验，
+              熟练掌握公文撰写、材料整理、日常统筹等文职工作.<b>计算机专业</b>功底扎实，可独立完成数据整理、系统操作、办公工具高效运用，能够兼顾业务开拓与内勤文字类工作.
+              学习适应能力强，兼具销售岗位的沟通攻坚能力与行政办公的严谨细致，执行力突出，责任心强，可快速适配复合型工作需求.
                
             </p>
             <p class="duanluo">
-                专注于产品赋能变现、Web 开发与内容创作。
-          致力于将创意转化为有影响力的作品，帮助实现品牌价值。
-        融合现代人工大模型自动化办公和脚本编写，拥有变革性的解决方案。
-          成为你的营销<b>合作</b>合作伙伴或受到你的雇佣，为你提供专业技术支持。
-              我们终将解决所有问题，实现前所未有的价值。
+                专注于产品赋能变现、Web 开发与内容创作.
+          致力于将创意转化为有影响力的作品，帮助实现品牌价值.
+        融合现代人工大模型自动化办公和脚本编写，拥有变革性的解决方案.
+          成为你的营销<b>合作</b>合作伙伴或受到你的雇佣，为你提供专业技术支持.
+              我们终将解决所有问题，实现前所未有的价值.
             </p>
             <div class="about__stats">
               <div class="about__stat">
@@ -232,17 +226,17 @@
         <!-- 团队介绍：左图右文 -->
         <div class="about__grid about__grid--spaced">
           <div class="about__image">
-            <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=professional%20team%20collaboration%20in%20modern%20office%2C%20diverse%20people%20discussing%20around%20a%20table%20with%20laptops%2C%20bright%20natural%20light%2C%20realistic%20corporate%20photography&image_size=landscape_4_3" alt="团队介绍">
+            <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=professional%20team%20collaboration%20in%20modern%20office%2C%20diverse%20people%20discussing%20around%20a%20table%20with%20laptops%2C%20bright%20natural%20light%2C%20realistic%20corporate%20photography&image_size=landscape_4_3" alt="团队介绍" loading="lazy" decoding="async">
           </div>
           <div class="about__content">
             <h3>团队介绍</h3>
             <p class="duanluo">
               我们是一支横跨市场一线与技术一线的复合型团队，成员来自头部科技企业、房地产经纪行业与政府部门办公室，
-              兼具商务拓展的攻坚能力与行政办公的严谨细致。
+              兼具商务拓展的攻坚能力与行政办公的严谨细致.
             </p>
             <p class="duanluo">
               从客户需求对接到技术方案落地，每位成员都能在各自擅长的环节独当一面，
-              又能无缝协作完成跨领域项目，让创意与执行力在同一张桌子上相遇。
+              又能无缝协作完成跨领域项目，让创意与执行力在同一张桌子上相遇.
             </p>
           </div>
         </div>
@@ -250,34 +244,39 @@
         <!-- 团队文化：右图左文 -->
         <div class="about__grid about__grid--spaced">
           <div class="about__content">
-            <h3>团队文化</h3>
+            <h3>精神指引</h3>
             <p class="duanluo">
-              我们相信：真正的专业，是提前看见问题的能力。与其在野火蔓延后补救，不如在星火未燃时索引风险。
+              个人的故事虽然诱人但容易误导，它们让你相信你的情况不同.
+              然而没有市场需求、现金流枯竭、团队的矛盾、行业竞争、技术壁垒、政策限制与监管、
+              营销亏损这些问题并不是能够<b>用创造力解决的独特挑战</b> 确认偏误、沉没成本谬误与乐观偏见、
+              幸存者偏差将要引导你步入 深渊，你不是鲁莽;你很有野心.
+              当你以为一切的开销都显得合理，认为每一次拓展投入都是进步，殊不知野火 正在悄然蔓延...
+
+
             </p>
             <p class="duanluo">
-              务实、克制、长期主义是我们的底色——不迷信幸存者偏差讲出的故事，不被沉没成本绑架判断，
-              用多维度的视角审视每一个决策，用可验证的结果回应每一份信任。
+              我们致力于提前索引到这些问题，用多维度以及专业的能力为你提供最有利的解决方案
             </p>
           </div>
           <div class="about__image">
-            <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=team%20culture%20concept%2C%20colleagues%20celebrating%20success%20together%2C%20sticky%20notes%20on%20glass%20wall%2C%20warm%20office%20atmosphere%2C%20realistic%20photography&image_size=landscape_4_3" alt="团队文化">
+            <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=team%20culture%20concept%2C%20colleagues%20celebrating%20success%20together%2C%20sticky%20notes%20on%20glass%20wall%2C%20warm%20office%20atmosphere%2C%20realistic%20photography&image_size=landscape_4_3" alt="团队文化" loading="lazy" decoding="async">
           </div>
         </div>
 
         <!-- 团队简介：左图右文 -->
         <div class="about__grid about__grid--spaced">
           <div class="about__image">
-            <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=modern%20creative%20studio%20workspace%2C%20designers%20and%20developers%20working%20on%20computers%2C%20minimalist%20office%20interior%2C%20cinematic%20lighting%2C%20realistic%20photography&image_size=landscape_4_3" alt="团队简介">
+            <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=modern%20creative%20studio%20workspace%2C%20designers%20and%20developers%20working%20on%20computers%2C%20minimalist%20office%20interior%2C%20cinematic%20lighting%2C%20realistic%20photography&image_size=landscape_4_3" alt="团队简介" loading="lazy" decoding="async">
           </div>
           <div class="about__content">
             <h3>团队简介</h3>
             <p class="duanluo">
               HaiBus 专注于产品赋能变现、Web 开发与内容创作，融合现代人工大模型自动化办公与脚本编写能力，
-              为企业提供从品牌视觉、官网落地页到数字营销的一站式解决方案。
+              为企业提供从品牌视觉、官网落地页到数字营销的一站式解决方案.
             </p>
             <p class="duanluo">
               截至目前，我们已服务超过 110 位成交客户，交付 20 余个完整项目，
-              用技术文档撰写能力与自动化生产能力，持续为合作伙伴创造可衡量的价值。
+              用技术文档撰写能力与自动化生产能力，持续为合作伙伴创造可衡量的价值.
             </p>
           </div>
         </div>
@@ -293,38 +292,38 @@
           <div class="service-card">
             <div class="service-card__icon"><i class="fas fa-paint-brush"></i></div>
             <h3>设计</h3>
-            <p>LOGO、VI 系统、品牌手册、包装设计，打造一致且独特的品牌视觉体系。</p>
-            <a href="#" class="service-card__link">了解更多 <i class="fas fa-arrow-right"></i></a>
+            <p>LOGO、VI 系统、品牌手册、包装设计，打造一致且独特的品牌视觉体系.</p>
+            <a href="#contact" class="service-card__link">讨论设计需求 <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
           </div>
           <div class="service-card">
             <div class="service-card__icon"><i class="fas fa-code"></i></div>
             <h3>Web 开发</h3>
-            <p>响应式网站、企业官网、落地页、小程序，使用最新技术栈构建高性能前端。</p>
-            <a href="#" class="service-card__link">了解更多 <i class="fas fa-arrow-right"></i></a>
+            <p>响应式网站、企业官网、落地页、小程序，使用最新技术栈构建高性能前端.</p>
+            <a href="#contact" class="service-card__link">讨论开发需求 <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
           </div>
           <div class="service-card">
             <div class="service-card__icon"><i class="fas fa-mobile-alt"></i></div>
             <h3>UI/UX </h3>
-            <p>用户界面设计、交互原型、用户研究，以用户为中心打造流畅体验。</p>
-            <a href="#" class="service-card__link">了解更多 <i class="fas fa-arrow-right"></i></a>
+            <p>用户界面设计、交互原型、用户研究，以用户为中心打造流畅体验.</p>
+            <a href="#contact" class="service-card__link">讨论体验需求 <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
           </div>
           <div class="service-card">
             <div class="service-card__icon"><i class="fas fa-pen-fancy"></i></div>
             <h3>内容创作</h3>
-            <p>文案撰写、社交媒体内容、品牌故事，用文字传递品牌价值与温度。</p>
-            <a href="#" class="service-card__link">了解更多 <i class="fas fa-arrow-right"></i></a>
+            <p>文案撰写、社交媒体内容、品牌故事，用文字传递品牌价值与温度.</p>
+            <a href="#contact" class="service-card__link">讨论内容需求 <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
           </div>
           <div class="service-card">
             <div class="service-card__icon"><i class="fas fa-camera"></i></div>
             <h3>赋能发展</h3>
-            <p>整合了各类社会优质资源，提供专业的支持，赋能业务发展，实现产业突破。</p>
-            <a href="#" class="service-card__link">了解更多 <i class="fas fa-arrow-right"></i></a>
+            <p>整合了各类社会优质资源，提供专业的支持，赋能业务发展，实现产业突破.</p>
+            <a href="#contact" class="service-card__link">讨论合作方式 <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
           </div>
           <div class="service-card">
             <div class="service-card__icon"><i class="fas fa-bullhorn"></i></div>
             <h3>数字营销</h3>
-            <p>SEO 优化、社交媒体运营、广告投放策略，帮助你精准触达目标用户。</p>
-            <a href="#" class="service-card__link">了解更多 <i class="fas fa-arrow-right"></i></a>
+            <p>SEO 优化、社交媒体运营、广告投放策略，帮助你精准触达目标用户.</p>
+            <a href="#contact" class="service-card__link">讨论增长目标 <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
           </div>
         </div>
       </div>
@@ -337,13 +336,13 @@
         <div class="contact__grid">
           <div class="contact__info">
             <h3>有合作？</h3>
-            <p>欢迎随时联系，我会在 24 小时内回复你。</p>
+            <p>欢迎随时联系，我会在 24 小时内回复你.</p>
             <div class="contact__details">
               <div class="contact__detail">
                 <i class="fas fa-envelope"></i>
                 <div>
                   <h4>邮箱</h4>
-                  <span>1049329211@qq.com</span>
+                  <a href="mailto:1049329211@qq.com">1049329211@qq.com</a>
                 </div>
               </div>
               <div class="contact__detail">
@@ -360,10 +359,11 @@
                   <span>暂不支持电话 · The number is not available</span>
                 </div>
               </div>
+              <button type="button" class="btn btn--primary contact__cta" id="contact-open">聊聊你的Inspiration <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
             </div>
           </div>
-         <div class="about__image">
-            <img src="./img/联系.gif" alt="联系我">
+         <div class="about__image contact__image">
+           <img src="./img/联系.gif" alt="联系我" loading="lazy" decoding="async">
           </div> 
         </div>
       </div>
@@ -376,7 +376,7 @@
       <div class="footer__grid">
         <div class="footer__brand">
           <a href="#home" class="footer__logo">Hai<span>.</span>Bus</a>
-          <p>用创意与技术，为明天赋能。</p>
+          <p>用创意与技术，为明天赋能.</p>
         </div>
         <div class="footer__links">
           <h4>快速导航</h4>
@@ -409,10 +409,9 @@
       <div class="footer__bottom">
         <p>&copy; Hai Bus. 给未知赋予定义.</p>
         <div class="footer__social">
-          <a href="#"><i class="fab fa-github"></i></a>
-          <a href="#"><i class="fab fa-linkedin-in"></i></a>
-          <a href="#"><i class="fab fa-x-twitter"></i></a>
-          <a href="#"><i class="fab fa-dribbble"></i></a>
+          <a href="https://github.com/long1049329211/KeymouseGo" target="_blank" rel="noopener noreferrer" aria-label="GitHub 项目"><i class="fab fa-github" aria-hidden="true"></i></a>
+          <a href="mailto:1049329211@qq.com" aria-label="发送邮件"><i class="fas fa-envelope" aria-hidden="true"></i></a>
+          <a href="./图片墙.html" aria-label="作品图集"><i class="fas fa-images" aria-hidden="true"></i></a>
         </div>
       </div>
     </div>
@@ -455,10 +454,10 @@
     <div class="modal modal--contact">
       <button class="modal__close" id="contact-modal-close" aria-label="关闭弹窗">&times;</button>
       <div class="modal__header">
-        <h2 class="modal__title" id="contact-modal-title">发送消息</h2>
-        <p class="modal__subtitle">填写以下信息，我会尽快回复你</p>
+        <h2 class="modal__title" id="contact-modal-title">准备邮件</h2>
+        <p class="modal__subtitle">提交保存内容.</p>
       </div>
-      <form class="modal__form" id="contact-form" novalidate>
+      <form class="modal__form" id="contact-form">
         <div class="form__group">
           <label class="form__label" for="contact-name">姓名</label>
           <input type="text" id="contact-name" class="form__input" placeholder="你的名字" required autocomplete="name">
@@ -476,8 +475,8 @@
           <textarea id="contact-message" class="form__input form__textarea" rows="5" placeholder="描述你的需求..." required></textarea>
         </div>
         <button type="submit" class="btn btn--primary btn--full">
-          <span class="btn__text">发送消息</span>
-          <i class="fas fa-paper-plane"></i>
+          <span class="btn__text">打开邮件</span>
+          <i class="fas fa-paper-plane" aria-hidden="true"></i>
         </button>
       </form>
     </div>
