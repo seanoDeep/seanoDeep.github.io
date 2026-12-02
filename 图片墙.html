@@ -1,0 +1,2313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HaiBuS / 照片墙</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: #000;
+    overflow: hidden;
+    font-family: 'Times New Roman', serif;
+    color: #fceea7;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  canvas { display: block; }
+
+  /* ---------- Loader ---------- */
+  #loader {
+    position: fixed; inset: 0;
+    background: #000;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 26px;
+    transition: opacity 1s ease;
+  }
+  #loader.hidden { opacity: 0; pointer-events: none; }
+
+  .spinner {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(212, 175, 55, 0.18);
+    border-top: 1px solid #d4af37;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loader-text {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.45em;
+    color: #d4af37;
+    text-transform: uppercase;
+    text-indent: 0.45em;
+  }
+
+  /* ---------- Title ---------- */
+  #title {
+    position: fixed;
+    top: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Cinzel', serif;
+    font-size: 56px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    background: linear-gradient(135deg, #ffffff 0%, #fceea7 45%, #d4af37 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow:
+      0 0 30px rgba(212, 175, 55, 0.5),
+      0 0 70px rgba(212, 175, 55, 0.28);
+    z-index: 100;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+  }
+
+  /* ---------- Single-photo glass panel ---------- */
+  #uploadPanel {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 150;
+    width: auto;
+    max-width: 94vw;
+    max-height: 76vh;
+    overflow: visible;
+    padding: 0;
+    border: 0;
+    border-radius: 28px;
+    background: transparent;
+    color: #fceea7;
+    box-shadow: none;
+  }
+  #uploadPanel > p {
+    margin: 6px 0 0;
+    color: rgba(252, 238, 167, 0.62);
+    font-size: 10px;
+    line-height: 1.5;
+    text-align: center;
+  }
+  #uploadBtn {
+    padding: 12px 22px;
+    border: 1px solid rgba(212, 175, 55, 0.78);
+    border-radius: 28px;
+    background: rgba(24, 21, 14, 0.58);
+    color: #fceea7;
+    font: inherit;
+    cursor: pointer;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.26);
+  }
+  #uploadBtn:hover { background: rgba(212, 175, 55, 0.22); }
+  #photoNoteModal[hidden] { display: none; }
+  #photoNoteModal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 320;
+    width: min(360px, calc(100vw - 32px));
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    overflow: hidden;
+    padding: clamp(10px, 2vh, 16px);
+    transform: translate(-50%, -50%);
+    border: 1px solid rgba(252, 238, 167, 0.42);
+    border-radius: 20px;
+    background: rgba(18, 16, 11, 0.3);
+    color: #fceea7;
+    box-shadow: 0 16px 52px rgba(0, 0, 0, 0.46);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+  }
+  #photoNoteModal h2 {
+    margin-bottom: 8px;
+    font-size: 16px;
+    font-weight: 500;
+    text-align: center;
+  }
+  #photoPreview {
+    display: block;
+    width: 100%;
+    max-height: min(30vh, 220px);
+    object-fit: contain;
+    border: 1px solid rgba(212, 175, 55, 0.24);
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.24);
+  }
+  #photoNoteFileName {
+    margin: 6px 0 8px;
+    color: rgba(252, 238, 167, 0.68);
+    font-size: 11px;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+  #photoNoteModal label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 13px;
+  }
+  #photoNoteModal button {
+    padding: 9px 14px;
+    border: 1px solid rgba(212, 175, 55, 0.75);
+    border-radius: 24px;
+    background: rgba(212, 175, 55, 0.2);
+    color: #fceea7;
+    font: inherit;
+    cursor: pointer;
+  }
+  #photoNoteModal button:disabled { opacity: 0.55; cursor: wait; }
+  #photoNote {
+    width: 100%;
+    height: clamp(54px, 10vh, 78px);
+    min-height: 0;
+    resize: none;
+    padding: 10px;
+    border: 1px solid rgba(212, 175, 55, 0.48);
+    border-radius: 10px;
+    outline: none;
+    background: rgba(0, 0, 0, 0.28);
+    color: #fceea7;
+    font: inherit;
+    line-height: 1.5;
+    user-select: text;
+    scrollbar-width: none;
+    overflow-y: auto;
+  }
+  #photoNote::-webkit-scrollbar { display: none; }
+  #photoNote:focus { border-color: #d4af37; }
+  #photoSaveStatus {
+    min-height: 1.4em;
+    margin: 6px 0 8px;
+    color: #ffb4a8;
+    font-size: 12px;
+  }
+  .upload-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  /* ---------- Draggable sun/moon management control ---------- */
+  #managementControl {
+    position: fixed;
+    top: 24px;
+    right: -22px;
+    z-index: 250;
+    transition: right 0.2s ease;
+  }
+  #managementControl.open {
+    right: 12px;
+  }
+  #managementControl.edge-left { right: auto; left: -22px; }
+  #managementControl.edge-left.open { left: 12px; }
+  #managementControl.edge-top { top: -22px; right: 24px; }
+  #managementControl.edge-top.open { top: 12px; }
+  #managementControl.edge-bottom { top: auto; bottom: -22px; right: 24px; }
+  #managementControl.edge-bottom.open { bottom: 12px; }
+  #managementControl.dragging { right: auto; bottom: auto; }
+  #managementToggle {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border: 1px solid rgba(252, 238, 167, 0.58);
+    border-radius: 50%;
+    background: rgba(20, 18, 12, 0.62);
+    color: #fceea7;
+    cursor: grab;
+    touch-action: none;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+    transition: transform 0.2s ease;
+  }
+  #managementToggle:active { cursor: grabbing; }
+  #managementToggle svg { width: 23px; height: 23px; fill: currentColor; }
+  #sunIcon { display: none; }
+  #managementControl.open #moonIcon { display: none; }
+  #managementControl.open #sunIcon { display: block; }
+  #managementPanel[hidden] { display: none; }
+  #managementPanel {
+    position: fixed;
+    top: 90px;
+    left: 8px;
+    width: 380px;
+    max-width: 92vw;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+  .manager-card {
+    display: flex;
+    height: 100%;
+    max-height: inherit;
+    flex-direction: column;
+    overflow: hidden;
+    padding: clamp(12px, 2vh, 18px);
+    border: 1px solid rgba(252, 238, 167, 0.42);
+    border-radius: 18px;
+    background: rgba(18, 16, 11, 0.48);
+    color: #fceea7;
+    box-shadow: 0 12px 44px rgba(0, 0, 0, 0.38);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+  .manager-card h2 {
+    margin-bottom: 8px;
+    font-size: 18px;
+    font-weight: 500;
+  }
+  .manager-card > p {
+    margin-bottom: 12px;
+    color: rgba(252, 238, 167, 0.72);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .manager-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .manager-toolbar button,
+  .photo-row button {
+    padding: 8px 11px;
+    border: 1px solid rgba(212, 175, 55, 0.65);
+    border-radius: 20px;
+    background: rgba(212, 175, 55, 0.12);
+    color: #fceea7;
+    cursor: pointer;
+  }
+  #clearLocalPhotosBtn { border-color: rgba(255, 120, 100, 0.7); }
+  #managerPhotoList {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  #managerPhotoList::-webkit-scrollbar {
+    display: none;
+  }
+  .photo-row {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+    border-top: 1px solid rgba(212, 175, 55, 0.18);
+  }
+  .photo-row img {
+    width: 52px;
+    height: 52px;
+    border-radius: 6px;
+    object-fit: cover;
+  }
+  .photo-row-copy {
+    min-width: 0;
+    color: rgba(252, 238, 167, 0.78);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .photo-row-copy strong {
+    display: block;
+    margin-bottom: 4px;
+    color: #fceea7;
+    font-weight: 500;
+  }
+  #managerStatus {
+    min-height: 1.5em;
+    margin: 8px 0 0;
+    color: #fceea7;
+    font-size: 13px;
+  }
+
+  /* ---------- UI Hidden ---------- */
+  .ui-hidden {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  /* ---------- Webcam（不可见，仅用于 CV） ---------- */
+  #webcam-container {
+    position: fixed;
+    bottom: 10px;
+    right: 10px;
+    width: 160px;
+    height: 120px;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+  #webcam, #cvCanvas { width: 160px; height: 120px; display: block; }
+
+  /* ---------- 手势状态指示 ---------- */
+  #modeBadge {
+    position: fixed;
+    left: 24px;
+    bottom: 24px;
+    z-index: 100;
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: rgba(212, 175, 55, 0.5);
+    pointer-events: auto;
+    transition: opacity 0.45s ease, color 0.4s ease;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  #modeBadge.active { color: rgba(252, 238, 167, 0.9); }
+  #modeBadge:hover { color: rgba(252, 238, 167, 0.9); }
+
+  #keyboardHelp {
+    position: fixed;
+    top: 24px;
+    left: 24px;
+    z-index: 100;
+    color: rgba(252, 238, 167, 0.58);
+    font-size: 12px;
+    line-height: 1.8;
+    text-align: left;
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9);
+    pointer-events: none;
+  }
+
+  #photoCaption {
+    position: fixed;
+    left: 50%;
+    bottom: 7vh;
+    transform: translateX(-50%);
+    z-index: 90;
+    width: 80vw;
+    max-width: 680px;
+    padding: 12px 20px;
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.72);
+    color: #fceea7;
+    font-size: 15px;
+    line-height: 1.7;
+    text-align: center;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  #photoCaption:empty { display: none; }
+
+  #compatNotice:not([hidden]) {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    z-index: 1200;
+    width: 92vw;
+    max-width: 640px;
+    padding: 12px 16px;
+    transform: translateX(-50%);
+    border: 1px solid #d4af37;
+    border-radius: 12px;
+    background: #100e09;
+    color: #fceea7;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  @media (max-height: 520px) {
+    #photoNoteModal { padding: 9px; }
+    #photoNoteModal h2 { margin-bottom: 5px; font-size: 14px; }
+    #photoPreview { max-height: 20vh; }
+    #photoNoteFileName { margin: 4px 0 6px; }
+    #photoNote { height: 48px; }
+    #photoSaveStatus { min-height: 1em; margin: 3px 0 5px; }
+  }
+
+  @media (max-height: 360px) {
+    #photoNoteModal { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); padding: 6px; }
+    #photoNoteModal h2 { margin-bottom: 3px; font-size: 13px; }
+    #photoPreview { max-height: 14vh; }
+    #photoNoteFileName { margin: 2px 0 4px; }
+    #photoNoteModal label { margin-bottom: 3px; }
+    #photoNote { height: 36px; padding: 6px 8px; }
+    #photoSaveStatus { min-height: 0; margin: 2px 0 4px; }
+    #photoNoteModal button { padding: 6px 10px; }
+  }
+
+  @supports not (backdrop-filter: blur(1px)) {
+    #uploadBtn { background: rgba(24, 21, 14, 0.96); }
+    #photoNoteModal { background: rgba(18, 16, 11, 0.68); }
+    .manager-card { background: rgba(18, 16, 11, 0.78); }
+  }
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width: 720px) {
+    #title { font-size: 32px; top: 22px; }
+    #uploadPanel { right: 4vw; bottom: 12px; }
+    #managementControl { top: 12px; right: -22px; }
+    #managementPanel { max-width: 92vw; }
+    #modeBadge { font-size: 9px; left: 16px; bottom: 16px; }
+    #keyboardHelp { top: 72px; left: 16px; right: auto; bottom: auto; font-size: 10px; }
+    #photoCaption { bottom: 12vh; width: 88vw; padding: 10px 14px; font-size: 13px; }
+    .manager-card { padding: 14px; }
+    #photoNoteModal { width: min(360px, calc(100vw - 24px)); }
+  }
+</style>
+
+<script async src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js"></script>
+<script type="importmap-shim">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+    "@mediapipe/tasks-vision": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/vision_bundle.mjs"
+  }
+}
+</script>
+</head>
+
+<body>
+
+  <div id="compatNotice" hidden role="status"></div>
+  <script>
+    if (!('noModule' in document.createElement('script'))) {
+      var notice = document.getElementById('compatNotice');
+      notice.hidden = false;
+      notice.textContent = '当前浏览器版本过旧，不支持本照片墙所需的 JavaScript 模块。请升级浏览器后重试。';
+    }
+  </script>
+
+  <!-- Loader -->
+  <div id="loader">
+    <div class="spinner"></div>
+    <div class="loader-text">正在准备你的时光...</div>
+  </div>
+
+  <!-- Title -->
+  <h1 id="title">时光墙</h1>
+
+  <!-- 手势模式提示 -->
+  <a id="modeBadge" href="https://seanodeep.github.io" target="_blank" rel="noopener noreferrer" aria-label="访问 HAI.BUS 网站（在新标签页打开）">HAI.BUS</a>
+  <div id="keyboardHelp">空格：收拢 / 散开<br>Enter：展开照片 · ← →：切换<br>Esc：返回照片墙</div>
+  <div id="photoCaption" aria-live="polite"></div>
+
+  <aside id="uploadPanel" aria-label="添加照片">
+    <button id="uploadBtn" type="button">添加回忆照片</button>
+
+  </aside>
+
+  <aside id="photoNoteModal" role="dialog" aria-modal="true" aria-labelledby="photoNoteTitle" hidden>
+    <h2 id="photoNoteTitle">为这张回忆留句话</h2>
+    <img id="photoPreview" alt="待添加照片预览">
+    <p id="photoNoteFileName"></p>
+    <label for="photoNote">照片备注（可选）</label>
+    <textarea id="photoNote" maxlength="500" placeholder="写下这张照片背后的故事…"></textarea>
+    <p id="photoSaveStatus" role="alert"></p>
+    <div class="upload-actions">
+      <button id="cancelPhotoNote" type="button">取消</button>
+      <button id="savePhotoNote" type="button">保存</button>
+    </div>
+  </aside>
+
+  <div id="managementControl">
+    <button id="managementToggle" type="button" aria-expanded="false" aria-controls="managementPanel" aria-label="展开本地相册管理" title="拖动可移动，点击展开管理面板">
+      <svg id="moonIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.7 8.7 0 0 1 8.9 3.8 9.2 9.2 0 1 0 20.2 15.1Z"/></svg>
+      <svg id="sunIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0-7a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V1a1 1 0 0 1 1-1Zm0 20a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0v-2a1 1 0 0 1 1-1ZM4.22 2.8a1 1 0 0 1 1.42 0l1.41 1.41a1 1 0 0 1-1.41 1.42L4.22 4.22a1 1 0 0 1 0-1.42Zm14.14 14.14a1 1 0 0 1 1.42 0l1.41 1.41a1 1 0 0 1-1.41 1.42l-1.42-1.42a1 1 0 0 1 0-1.41ZM0 12a1 1 0 0 1 1-1h2a1 1 0 0 1 0 2H1a1 1 0 0 1-1-1Zm20 0a1 1 0 0 1 1-1h2a1 1 0 0 1 0 2h-2a1 1 0 0 1-1-1ZM4.22 19.78a1 1 0 0 1 0-1.42l1.41-1.41a1 1 0 0 1 1.42 1.41l-1.42 1.42a1 1 0 0 1-1.41 0ZM18.36 5.64a1 1 0 0 1 0-1.42l1.41-1.41a1 1 0 0 1 1.42 1.41l-1.42 1.42a1 1 0 0 1-1.41 0Z"/></svg>
+    </button>
+    <aside id="managementPanel" aria-labelledby="managerTitle" hidden>
+      <section class="manager-card">
+        <h2 id="managerTitle">相册管理</h2>
+        <div class="manager-toolbar">
+          <button id="importPhotoArchiveBtn" type="button">导入备份</button>
+          <button id="exportPhotoArchiveBtn" type="button">导出备份</button>
+          <button id="clearLocalPhotosBtn" type="button">清空相册</button>
+        </div>
+        <input id="photoArchiveInput" type="file" accept="application/json,.json" hidden>
+        <div id="managerPhotoList"></div>
+        <p id="managerStatus" role="status" aria-live="polite"></p>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Webcam（不可见） -->
+  <div id="webcam-container">
+    <video id="webcam" autoplay playsinline muted></video>
+    <canvas id="cvCanvas" width="160" height="120"></canvas>
+  </div>
+
+<script type="module-shim">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { HandLandmarker, FilesetResolver } from '@mediapipe/tasks-vision';
+
+/* =====================================================================
+ *  全局常量与状态机
+ * ===================================================================== */
+const TAU = Math.PI * 2;
+
+const PARTICLES = 1500;        // 主体粒子
+const DUST      = 2500;        // 尘埃粒子
+const MAX_RADIUS = 12;
+const Bus_HEIGHT = 30;
+const MAX_PHOTOS = 10000;
+const MAX_ARCHIVE_BYTES = 100 * 1024 * 1024;
+const MAX_ARCHIVE_PHOTOS = MAX_PHOTOS;
+const PHOTO_DB_NAME = 'time-photo-wall-local';
+const PHOTO_STORE_NAME = 'photos';
+
+const STATE = {
+  mode: 'Bus',                // Bus | SCATTER | FOCUS
+  hand: null,                  // { x, y } 归一化
+  focusPhoto: null,
+  lastGestureChange: 0,
+  lastGestureMode: 'Bus'
+};
+
+let scene, camera, renderer, composer, mainGroup;
+let particles = [];
+let photos = [];
+let dustPoints = null;
+let treeDecorations = null;
+let treeLights = [];
+let elapsedTime = 0;
+let lastFrameTime = 0;
+
+let handLandmarker = null;
+let videoEl, cvCanvas, cvCtx;
+let lastVideoTime = -1;
+let handReady = false;
+let pendingPhotoTexture = null;
+let pendingPhotoBlob = null;
+let photoDatabasePromise = null;
+
+let uiHidden = false;
+
+/* =====================================================================
+ *  材质 / 几何体（复用，减少显存占用）
+ * ===================================================================== */
+let GEO_BOX, GEO_SPHERE;
+let MAT_PINK, MAT_GREEN, MAT_GOLD, MAT_RED;
+let CANDY_TEX;
+
+function openPhotoDatabase() {
+  if (!('indexedDB' in window)) {
+    return Promise.reject(new Error('此浏览器不支持本地照片存储。'));
+  }
+
+  if (!photoDatabasePromise) {
+    photoDatabasePromise = new Promise((resolve, reject) => {
+      const request = indexedDB.open(PHOTO_DB_NAME, 1);
+      request.onupgradeneeded = () => {
+        request.result.createObjectStore(PHOTO_STORE_NAME, { keyPath: 'id' });
+      };
+      request.onsuccess = () => {
+        const db = request.result;
+        db.onversionchange = () => {
+          db.close();
+          photoDatabasePromise = null;
+        };
+        resolve(db);
+      };
+      request.onerror = () => reject(request.error || new Error('无法打开本地照片库。'));
+      request.onblocked = () => reject(new Error('本地照片库正在被其他页面占用，请关闭重复页面后重试。'));
+    }).catch((error) => {
+      photoDatabasePromise = null;
+      throw error;
+    });
+  }
+
+  return photoDatabasePromise;
+}
+
+function runPhotoStoreRequest(mode, operation) {
+  return openPhotoDatabase().then((db) => new Promise((resolve, reject) => {
+    const transaction = db.transaction(PHOTO_STORE_NAME, mode);
+    let result;
+    let request;
+
+    try {
+      request = operation(transaction.objectStore(PHOTO_STORE_NAME));
+      if (request) {
+        request.onsuccess = () => { result = request.result; };
+        request.onerror = () => reject(request.error || new Error('本地照片操作失败。'));
+      }
+    } catch (error) {
+      reject(error);
+      return;
+    }
+
+    transaction.oncomplete = () => resolve(result);
+    transaction.onerror = () => reject(transaction.error || new Error('本地照片事务失败。'));
+    transaction.onabort = () => reject(transaction.error || new Error('本地照片事务已取消。'));
+  }));
+}
+
+function getStoredPhotos() {
+  return runPhotoStoreRequest('readonly', store => store.getAll());
+}
+
+function saveStoredPhotos(records) {
+  return runPhotoStoreRequest('readwrite', (store) => {
+    let lastRequest = null;
+    for (const record of records) lastRequest = store.put(record);
+    return lastRequest;
+  });
+}
+
+function deleteStoredPhoto(id) {
+  return runPhotoStoreRequest('readwrite', store => store.delete(id));
+}
+
+function clearStoredPhotos() {
+  return runPhotoStoreRequest('readwrite', store => store.clear());
+}
+
+function createPhotoId() {
+  return window.crypto && typeof window.crypto.randomUUID === 'function'
+    ? window.crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+function buildSharedResources() {
+  GEO_BOX    = new THREE.BoxGeometry(0.5, 0.5, 0.5);
+  GEO_SPHERE = new THREE.SphereGeometry(0.3, 14, 12);
+
+  MAT_PINK = new THREE.MeshStandardMaterial({
+    color: 0xff6b9d,
+    metalness: 0.45,
+    roughness: 0.32,
+    emissive: 0x4a1530,
+    emissiveIntensity: 0.35
+  });
+
+  MAT_GREEN = new THREE.MeshStandardMaterial({
+    color: 0x0a4d24,
+    metalness: 0.60,
+    roughness: 0.30,
+    emissive: 0x032010,
+    emissiveIntensity: 0.25
+  });
+
+  MAT_GOLD = new THREE.MeshPhysicalMaterial({
+    color: 0xd4af37,
+    metalness: 1.0,
+    roughness: 0.14,
+    envMapIntensity: 2.2,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.08
+  });
+
+  MAT_RED = new THREE.MeshPhysicalMaterial({
+    color: 0xb8001e,
+    metalness: 0.68,
+    roughness: 0.20,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.05,
+    envMapIntensity: 1.6
+  });
+
+  CANDY_TEX = createCandyCaneTexture();
+}
+
+/* =====================================================================
+ *  糖果手杖纹理（Canvas 2D 程序化生成）
+ * ===================================================================== */
+function createCandyCaneTexture() {
+  const size = 128;
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d');
+
+  /* 白底 */
+  g.fillStyle = '#ffffff';
+  g.fillRect(0, 0, size, size);
+
+  /* 红色斜条纹 */
+  g.fillStyle = '#cc1122';
+  g.save();
+  g.translate(size / 2, size / 2);
+  g.rotate(Math.PI / 4);
+  for (let i = -size * 1.5; i < size * 1.5; i += 32) {
+    g.fillRect(i, -size * 1.5, 16, size * 3);
+  }
+  g.restore();
+
+  /* 轻微边缘柔化 */
+  const grad = g.createLinearGradient(0, 0, size, 0);
+  grad.addColorStop(0, 'rgba(0,0,0,0.10)');
+  grad.addColorStop(0.5, 'rgba(255,255,255,0.08)');
+  grad.addColorStop(1, 'rgba(0,0,0,0.10)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, size, size);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, 6);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+/* =====================================================================
+ *  糖果手杖网格（CatmullRomCurve3 + TubeGeometry）
+ * ===================================================================== */
+function createCandyCaneMesh() {
+  const points = [
+    new THREE.Vector3( 0.00, -1.00, 0),
+    new THREE.Vector3( 0.00, -0.55, 0),
+    new THREE.Vector3( 0.00,  0.00, 0),
+    new THREE.Vector3( 0.00,  0.42, 0),
+    new THREE.Vector3( 0.06,  0.62, 0),
+    new THREE.Vector3( 0.22,  0.70, 0),
+    new THREE.Vector3( 0.40,  0.64, 0),
+    new THREE.Vector3( 0.50,  0.48, 0),
+    new THREE.Vector3( 0.50,  0.30, 0),
+    new THREE.Vector3( 0.40,  0.18, 0),
+    new THREE.Vector3( 0.28,  0.14, 0)
+  ];
+
+  const curve = new THREE.CatmullRomCurve3(points, false, 'catmullrom', 0.5);
+  const geo = new THREE.TubeGeometry(curve, 64, 0.055, 8, false);
+
+  const mat = new THREE.MeshStandardMaterial({
+    map: CANDY_TEX,
+    metalness: 0.25,
+    roughness: 0.42,
+    emissive: 0x220005,
+    emissiveIntensity: 0.18
+  });
+
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.scale.setScalar(0.85 + Math.random() * 0.5);
+  mesh.rotation.z = (Math.random() - 0.5) * 0.9;
+  return mesh;
+}
+
+/* =====================================================================
+ *  默认照片纹理（JOYEUX NOEL）
+ * ===================================================================== */
+function createDefaultPhotoTexture() {
+  const W = 512, H = 640;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const g = c.getContext('2d');
+
+  /* 背景渐变 */
+  const grad = g.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0.00, '#1c1609');
+  grad.addColorStop(0.50, '#0d0903');
+  grad.addColorStop(1.00, '#1c1609');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, W, H);
+
+  /* 金色边框 */
+  g.strokeStyle = '#d4af37';
+  g.lineWidth = 3;
+  g.strokeRect(30, 30, W - 60, H - 60);
+
+  g.strokeStyle = 'rgba(212,175,55,0.45)';
+  g.lineWidth = 1;
+  g.strokeRect(42, 42, W - 84, H - 84);
+
+  /* 点缀星光 */
+  for (let i = 0; i < 42; i++) {
+    const x = 60 + Math.random() * (W - 120);
+    const y = 60 + Math.random() * (H - 120);
+    const r = Math.random() * 1.6 + 0.4;
+    g.fillStyle = 'rgba(252,238,167,' + (0.25 + Math.random() * 0.6).toFixed(2) + ')';
+    g.beginPath();
+    g.arc(x, y, r, 0, TAU);
+    g.fill();
+  }
+
+  /* 主文字 */
+  g.fillStyle = '#d4af37';
+  g.font = 'bold 62px "Times New Roman", serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.shadowColor = '#d4af37';
+  g.shadowBlur = 22;
+  g.fillText('JOYEUX', W / 2, 276);
+  g.fillText('NOEL', W / 2, 358);
+  g.shadowBlur = 0;
+
+  /* 分隔线 */
+  g.strokeStyle = '#d4af37';
+  g.lineWidth = 2;
+  g.beginPath();
+  g.moveTo(W / 2 - 74, 418);
+  g.lineTo(W / 2 + 74, 418);
+  g.stroke();
+
+  /* 小星星 */
+  g.fillStyle = '#fceea7';
+  g.beginPath();
+  g.arc(W / 2, 462, 3, 0, TAU);
+  g.fill();
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+/* =====================================================================
+ *  场景初始化
+ * ===================================================================== */
+function initScene() {
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x000000);
+  scene.fog = new THREE.FogExp2(0x000000, 0.011);
+
+  /* 相机 */
+  camera = new THREE.PerspectiveCamera(
+    50, window.innerWidth / window.innerHeight, 0.1, 500
+  );
+  camera.position.set(0, 2, 50);
+  camera.lookAt(0, 2, 0);
+
+  /* 渲染器 */
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+  } catch (error) {
+    console.warn('[WebGL] 抗锯齿渲染初始化失败，尝试兼容模式：', error);
+    renderer = new THREE.WebGLRenderer({ antialias: false });
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.toneMapping = THREE.ReinhardToneMapping;
+  renderer.toneMappingExposure = 2.2;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.domElement.style.position = 'fixed';
+  renderer.domElement.style.inset = '0';
+  renderer.domElement.style.zIndex = '0';
+  document.body.appendChild(renderer.domElement);
+
+  /* 环境反射（金属质感关键） */
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+  const envTex = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+  scene.environment = envTex;
+  pmrem.dispose();
+
+  /* 灯光系统 */
+  scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+
+  const innerLight = new THREE.PointLight(0xff8a3d, 2, 80, 2);
+  innerLight.position.set(0, 0, 0);
+  scene.add(innerLight);
+
+  const goldSpot = new THREE.SpotLight(0xd4af37, 1200, 260, Math.PI / 5.5, 0.55, 1.6);
+  goldSpot.position.set(30, 40, 40);
+  goldSpot.target.position.set(0, 0, 0);
+  scene.add(goldSpot);
+  scene.add(goldSpot.target);
+
+  const blueSpot = new THREE.SpotLight(0x4a7fff, 600, 260, Math.PI / 4.2, 0.65, 1.6);
+  blueSpot.position.set(-30, 20, -30);
+  blueSpot.target.position.set(0, 0, 0);
+  scene.add(blueSpot);
+  scene.add(blueSpot.target);
+
+  /* 主容器：由手掌中心控制旋转 */
+  mainGroup = new THREE.Group();
+  scene.add(mainGroup);
+
+  /* 后期处理 */
+  composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+
+  const bloom = new UnrealBloomPass(
+    new THREE.Vector2(window.innerWidth, window.innerHeight),
+    0.45,   // strength
+    0.4,    // radius
+    0.7     // threshold
+  );
+  composer.addPass(bloom);
+}
+
+/* =====================================================================
+ *  粒子系统
+ * ===================================================================== */
+function buildParticles() {
+  buildSharedResources();
+
+  const rand = Math.random;
+
+  for (let i = 0; i < PARTICLES; i++) {
+    let mesh;
+    const r = rand();
+
+    if (r < 0.34) {
+      /* 粉色盒子 */
+      mesh = new THREE.Mesh(GEO_BOX, MAT_PINK);
+      mesh.scale.setScalar(0.75 + rand() * 0.65);
+    } else if (r < 0.58) {
+      /* 深绿色盒子 */
+      mesh = new THREE.Mesh(GEO_BOX, MAT_GREEN);
+      mesh.scale.setScalar(0.75 + rand() * 0.65);
+    } else if (r < 0.84) {
+      /* 金色球体 */
+      mesh = new THREE.Mesh(GEO_SPHERE, MAT_GOLD);
+      mesh.scale.setScalar(0.65 + rand() * 0.75);
+    } else if (r < 0.955) {
+      /* 红色球体（清漆） */
+      mesh = new THREE.Mesh(GEO_SPHERE, MAT_RED);
+      mesh.scale.setScalar(0.65 + rand() * 0.75);
+    } else {
+      /* 糖果手杖 */
+      mesh = createCandyCaneMesh();
+    }
+
+    mesh.position.set(
+      (rand() - 0.5) * 30,
+      (rand() - 0.5) * 30,
+      (rand() - 0.5) * 30
+    );
+
+    mainGroup.add(mesh);
+
+    /* 散落模式的随机方向与半径 */
+    const dir = new THREE.Vector3(
+      rand() - 0.5, rand() - 0.5, rand() - 0.5
+    ).normalize();
+
+    particles.push({
+      mesh,
+      baseScale: mesh.scale.clone(),
+      currentScale: 1,
+      targetScale: 1,
+      targetPos: new THREE.Vector3(),
+      rotSpeed: new THREE.Vector3(
+        (rand() - 0.5) * 2.4,
+        (rand() - 0.5) * 2.4,
+        (rand() - 0.5) * 2.4
+      ),
+      scatterDir: dir,
+      scatterRadius: 8 + rand() * 12,
+      treeAngleOffset: (rand() - 0.5) * 0.3,
+      treeHeightOffset: (rand() - 0.5) * 0.014,
+      /* 树模式微抖动 */
+      jitterAmp: 0.06 + rand() * 0.14,
+      jitterFreq: 0.4 + rand() * 1.2,
+      jitterPhase: rand() * TAU
+    });
+  }
+
+  buildDust();
+  buildTreeDecorations();
+}
+
+/* ---------- 尘埃粒子（Points，高效） ---------- */
+function buildDust() {
+  const geo = new THREE.BufferGeometry();
+  const positions = new Float32Array(DUST * 3);
+  const colors = new Float32Array(DUST * 3);
+
+  const cGold  = new THREE.Color(0xd4af37);
+  const cCream = new THREE.Color(0xfceea7);
+  const cWhite = new THREE.Color(0xffffff);
+  const tmp = new THREE.Color();
+
+  for (let i = 0; i < DUST; i++) {
+    const r = 16 + Math.random() * 36;
+    const theta = Math.random() * TAU;
+    const phi = Math.acos(2 * Math.random() - 1);
+
+    positions[i * 3]     = r * Math.sin(phi) * Math.cos(theta);
+    positions[i * 3 + 1] = r * Math.cos(phi) * 0.85;
+    positions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+
+    const pick = Math.random();
+    tmp.copy(pick < 0.45 ? cGold : pick < 0.8 ? cCream : cWhite);
+    const dim = 0.32 + Math.random() * 0.55;
+
+    colors[i * 3]     = tmp.r * dim;
+    colors[i * 3 + 1] = tmp.g * dim;
+    colors[i * 3 + 2] = tmp.b * dim;
+  }
+
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+  const mat = new THREE.PointsMaterial({
+    size: 0.16,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.85,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    sizeAttenuation: true
+  });
+
+  dustPoints = new THREE.Points(geo, mat);
+  mainGroup.add(dustPoints);
+}
+
+function buildTreeDecorations() {
+  treeDecorations = new THREE.Group();
+  treeLights = [];
+
+  const garlandPoints = [];
+  const garlandTurns = 9;
+  for (let i = 0; i <= 560; i++) {
+    const t = i / 560;
+    const angle = t * TAU * garlandTurns;
+    const radius = MAX_RADIUS * (1 - t) + 0.38;
+    garlandPoints.push(new THREE.Vector3(
+      Math.cos(angle) * radius,
+      -14.2 + Bus_HEIGHT * 0.95 * t,
+      Math.sin(angle) * radius
+    ));
+  }
+
+  const garland = new THREE.Mesh(
+    new THREE.TubeGeometry(
+      new THREE.CatmullRomCurve3(garlandPoints),
+      700,
+      0.045,
+      6,
+      false
+    ),
+    new THREE.MeshStandardMaterial({
+      color: 0xd5a83b,
+      metalness: 0.72,
+      roughness: 0.28,
+      emissive: 0x4a2d0b,
+      emissiveIntensity: 0.65
+    })
+  );
+  treeDecorations.add(garland);
+
+  const bulbGeometry = new THREE.SphereGeometry(0.16, 10, 8);
+  const bulbMaterial = new THREE.MeshStandardMaterial({
+    color: 0xffe7a0,
+    emissive: 0xffa52f,
+    emissiveIntensity: 1.8,
+    roughness: 0.25
+  });
+
+  for (let i = 0; i < 90; i++) {
+    const t = (i + 0.5) / 90;
+    const angle = t * TAU * garlandTurns;
+    const radius = MAX_RADIUS * (1 - t) + 0.55;
+    const bulb = new THREE.Mesh(bulbGeometry, bulbMaterial);
+    bulb.position.set(
+      Math.cos(angle) * radius,
+      -14.2 + Bus_HEIGHT * 0.95 * t,
+      Math.sin(angle) * radius
+    );
+    bulb.userData.phase = i * 0.71;
+    treeLights.push(bulb);
+    treeDecorations.add(bulb);
+  }
+
+  const starShape = new THREE.Shape();
+  for (let i = 0; i < 10; i++) {
+    const angle = -Math.PI / 2 + i * Math.PI / 5;
+    const radius = i % 2 === 0 ? 0.86 : 0.38;
+    const x = Math.cos(angle) * radius;
+    const y = Math.sin(angle) * radius;
+    if (i === 0) starShape.moveTo(x, y);
+    else starShape.lineTo(x, y);
+  }
+  starShape.closePath();
+
+  const starGeometry = new THREE.ExtrudeGeometry(starShape, {
+    depth: 0.18,
+    bevelEnabled: true,
+    bevelSegments: 2,
+    bevelSize: 0.06,
+    bevelThickness: 0.05
+  });
+  starGeometry.center();
+  const starMaterial = new THREE.MeshPhysicalMaterial({
+    color: 0xffdf78,
+    metalness: 0.85,
+    roughness: 0.2,
+    emissive: 0x8c4a0b,
+    emissiveIntensity: 0.9,
+    clearcoat: 1,
+    clearcoatRoughness: 0.12
+  });
+  const star = new THREE.Group();
+  star.position.set(0, 14.4, 2.4);
+  star.scale.setScalar(1.2);
+  star.add(new THREE.Mesh(starGeometry, starMaterial));
+  const crossStar = new THREE.Mesh(starGeometry, starMaterial);
+  crossStar.rotation.y = Math.PI / 2;
+  star.add(crossStar);
+  const starGlow = new THREE.PointLight(0xffc653, 16, 12, 2);
+  starGlow.position.z = 0.4;
+  star.add(starGlow);
+  treeDecorations.add(star);
+
+  mainGroup.add(treeDecorations);
+}
+
+/* =====================================================================
+ *  照片系统
+ * ===================================================================== */
+function createPhotoGroup(texture, aspect, note = '', metadata = {}) {
+  const ar = Math.max(0.55, Math.min(2.2, aspect || 1));
+  const baseH = 2.0;
+  let baseW = baseH * ar;
+
+  /* 限制极端尺寸 */
+  if (baseW > 2.6) { baseW = 2.6; }
+
+  const group = new THREE.Group();
+
+  /* 金色相框（BoxGeometry） */
+  const frameGeo = new THREE.BoxGeometry(baseW + 0.16, baseH + 0.16, 0.12);
+  const frameMat = new THREE.MeshStandardMaterial({
+    color: 0xd4af37,
+    metalness: 1.0,
+    roughness: 0.18,
+    envMapIntensity: 1.8
+  });
+  const frame = new THREE.Mesh(frameGeo, frameMat);
+  group.add(frame);
+
+  /* 相片 */
+  const photoGeo = new THREE.PlaneGeometry(baseW, baseH);
+  const photoMat = new THREE.MeshBasicMaterial({ map: texture });
+  const photoMesh = new THREE.Mesh(photoGeo, photoMat);
+  photoMesh.position.z = 0.065;
+  group.add(photoMesh);
+
+  /* 背面微光（让相框边缘有金边溢出） */
+  const glowGeo = new THREE.PlaneGeometry(baseW + 0.4, baseH + 0.4);
+  const glowMat = new THREE.MeshBasicMaterial({
+    color: 0xd4af37,
+    transparent: true,
+    opacity: 0.10,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  const glow = new THREE.Mesh(glowGeo, glowMat);
+  glow.position.z = -0.08;
+  group.add(glow);
+
+  scene.add(group);
+
+  const photoObj = {
+    mesh: group,
+    type: 'PHOTO',
+    targetPos: new THREE.Vector3(0, 0, 0),
+    targetScale: 1,
+    currentScale: 1,
+    scatterDir: new THREE.Vector3(
+      Math.random() - 0.5,
+      Math.random() - 0.5,
+      Math.random() - 0.5
+    ).normalize(),
+    orbitAngle: Math.random() * TAU,
+    note,
+    storageId: metadata.id || null,
+    name: metadata.name || '',
+    createdAt: metadata.createdAt || ''
+  };
+
+  photos.push(photoObj);
+  return photoObj;
+}
+
+function addPhotoToScene(texture, note = '', metadata = {}) {
+  if (photos.length >= MAX_PHOTOS) {
+    /* 移除最旧的照片（保留默认那张） */
+    const old = photos[1] || photos[0];
+    if (old) {
+      scene.remove(old.mesh);
+      old.mesh.traverse(o => {
+        if (o.geometry) o.geometry.dispose();
+        if (o.material) {
+          if (o.material.map && o.material.map !== CANDY_TEX) o.material.map.dispose();
+          o.material.dispose();
+        }
+      });
+      const idx = photos.indexOf(old);
+      if (idx >= 0) photos.splice(idx, 1);
+    }
+  }
+
+  const img = texture.image;
+  const aspect = img && img.width && img.height ? img.width / img.height : 1;
+  return createPhotoGroup(texture, aspect, note, metadata);
+}
+
+async function loadPhotoTexture(blob) {
+  const objectUrl = URL.createObjectURL(blob);
+  try {
+    const texture = await new Promise((resolve, reject) => {
+      new THREE.TextureLoader().load(objectUrl, resolve, undefined, reject);
+    });
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 4;
+    return texture;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+async function restoreLocalPhotos() {
+  const records = await getStoredPhotos();
+  let restored = 0;
+  let failed = 0;
+
+  for (const record of records) {
+    if (!record || typeof record.id !== 'string' || !(record.blob instanceof Blob)) {
+      failed++;
+      console.error('[Photo] 本地照片记录格式无效：', record);
+      continue;
+    }
+
+    try {
+      const texture = await loadPhotoTexture(record.blob);
+      createPhotoGroup(texture, texture.image.width / texture.image.height, record.note || '', {
+        id: record.id,
+        name: record.name || '',
+        createdAt: record.createdAt || ''
+      });
+      restored++;
+    } catch (error) {
+      failed++;
+      console.error('[Photo] 无法恢复本地照片：', record.id, error);
+    }
+  }
+
+  return { restored, failed };
+}
+
+/* =====================================================================
+ *  目标位置计算（三种模式）
+ * ===================================================================== */
+function computeTreeTargets() {
+  const total = particles.length;
+
+  for (let i = 0; i < total; i++) {
+    const p = particles[i];
+    const t = THREE.MathUtils.clamp(
+      i / total + p.treeHeightOffset,
+      0,
+      1
+    );
+
+    /* 螺旋圆锥体：radius = maxRadius * (1 - t)，angle = t * 50 * PI */
+    const radius = MAX_RADIUS * (1 - t);
+    const angle  = t * 50 * Math.PI + elapsedTime * 0.16 + p.treeAngleOffset;
+
+    const jitter = Math.sin(elapsedTime * p.jitterFreq + p.jitterPhase) * p.jitterAmp;
+
+    p.targetPos.set(
+      Math.cos(angle) * (radius + jitter),
+      -Bus_HEIGHT * 0.5 + Bus_HEIGHT * t,
+      Math.sin(angle) * (radius + jitter)
+    );
+    p.targetScale = 1;
+  }
+
+  /* 照片：环绕树底部旋转 */
+  for (let i = 0; i < photos.length; i++) {
+    const ph = photos[i];
+    ph.orbitAngle += 0.006 + i * 0.001;
+    const radius = MAX_RADIUS * 1.7;
+    ph.targetPos.set(
+      Math.cos(ph.orbitAngle) * radius,
+      -Bus_HEIGHT * 0.22 + Math.sin(elapsedTime * 0.6 + i * 1.4) * 2.2,
+      Math.sin(ph.orbitAngle) * radius
+    );
+    ph.targetScale = 1.0;
+  }
+}
+
+function computeScatterTargets() {
+  for (let i = 0; i < particles.length; i++) {
+    const p = particles[i];
+    p.targetPos.copy(p.scatterDir).multiplyScalar(p.scatterRadius);
+    p.targetScale = 1;
+  }
+
+  for (let i = 0; i < photos.length; i++) {
+    const ph = photos[i];
+    ph.orbitAngle += 0.010;
+    const radius = 16 + i * 2.4;
+    ph.targetPos.set(
+      Math.cos(ph.orbitAngle) * radius,
+      Math.sin(elapsedTime * 0.5 + i * 1.7) * 6,
+      Math.sin(ph.orbitAngle) * radius
+    );
+    ph.targetScale = 1.3;
+  }
+}
+
+function computeFocusTargets() {
+  const focus = STATE.focusPhoto;
+
+  /* 主体粒子退到背景散开 */
+  for (let i = 0; i < particles.length; i++) {
+    const p = particles[i];
+    p.targetPos.set(
+      p.scatterDir.x * 26,
+      p.scatterDir.y * 22,
+      p.scatterDir.z * 26 - 22
+    );
+    p.targetScale = 0.55;
+  }
+
+  /* 照片 */
+  for (let i = 0; i < photos.length; i++) {
+    const ph = photos[i];
+
+    if (ph === focus) {
+      ph.targetPos.set(0, 2, 35);
+      ph.targetScale = 4.5;
+    } else {
+      ph.targetPos.set(
+        ph.scatterDir.x * 32,
+        ph.scatterDir.y * 24,
+        ph.scatterDir.z * 32 - 34
+      );
+      ph.targetScale = 0.85;
+    }
+  }
+}
+
+/* =====================================================================
+ *  主循环
+ * ===================================================================== */
+function animate(now) {
+  requestAnimationFrame(animate);
+
+  if (!lastFrameTime) lastFrameTime = now;
+  let dt = (now - lastFrameTime) / 1000;
+  lastFrameTime = now;
+
+  if (dt > 0.05) dt = 0.05;
+  if (dt <= 0) dt = 0.016;
+
+  elapsedTime += dt;
+
+  /* ---- 手势推理 ---- */
+  processHandFrame(now);
+
+  /* ---- 计算目标位置 ---- */
+  if (STATE.mode === 'Bus')         computeTreeTargets();
+  else if (STATE.mode === 'SCATTER') computeScatterTargets();
+  else                               computeFocusTargets();
+
+  if (treeDecorations) {
+    treeDecorations.visible = STATE.mode === 'Bus';
+    for (const light of treeLights) {
+      const pulse = 0.9 + 0.16 * Math.sin(elapsedTime * 2.4 + light.userData.phase);
+      light.scale.setScalar(pulse);
+    }
+  }
+
+  /* ---- 平滑插值（帧率无关） ---- */
+  const k = 1 - Math.pow(0.001, dt);
+
+  for (let i = 0; i < particles.length; i++) {
+    const p = particles[i];
+
+    p.mesh.position.lerp(p.targetPos, k);
+
+    p.currentScale += (p.targetScale - p.currentScale) * k;
+    p.mesh.scale.copy(p.baseScale).multiplyScalar(p.currentScale);
+
+    if (STATE.mode === 'SCATTER') {
+      /* 散落模式：根据随机速度向量自转 */
+      p.mesh.rotation.x += p.rotSpeed.x * dt;
+      p.mesh.rotation.y += p.rotSpeed.y * dt;
+      p.mesh.rotation.z += p.rotSpeed.z * dt;
+    } else if (STATE.mode === 'Bus') {
+      /* 树模式：缓慢自转 */
+      p.mesh.rotation.y += dt * 0.25;
+    }
+  }
+
+  /* ---- 照片 ---- */
+  for (let i = 0; i < photos.length; i++) {
+    const ph = photos[i];
+
+    ph.mesh.position.lerp(ph.targetPos, k);
+    ph.currentScale += (ph.targetScale - ph.currentScale) * k;
+    ph.mesh.scale.setScalar(ph.currentScale);
+
+    /* 始终朝向相机（聚焦模式下形成正视效果） */
+    ph.mesh.lookAt(camera.position);
+  }
+
+  /* ---- 相机与容器旋转 ---- */
+  if (STATE.hand) {
+    const targetRotY = (STATE.hand.x - 0.5) * TAU;
+    const targetRotX = (STATE.hand.y - 0.5) * Math.PI * 0.6;
+
+    mainGroup.rotation.y += (targetRotY - mainGroup.rotation.y) * k * 0.7;
+    mainGroup.rotation.x += (targetRotX - mainGroup.rotation.x) * k * 0.7;
+  } else {
+    /* 无手部时默认缓慢旋转 */
+    mainGroup.rotation.y += dt * 0.12;
+    mainGroup.rotation.x += (-mainGroup.rotation.x) * k * 0.3;
+  }
+
+  /* 尘埃缓慢反向漂移，营造视差纵深 */
+  if (dustPoints) {
+    dustPoints.rotation.y -= dt * 0.02;
+    dustPoints.rotation.x += dt * 0.005;
+  }
+
+  /* 相机微幅呼吸 */
+  camera.position.x = Math.sin(elapsedTime * 0.18) * 2.0;
+  camera.position.y = 2 + Math.sin(elapsedTime * 0.26) * 0.8;
+  camera.lookAt(0, 2, 0);
+
+  composer.render();
+}
+
+/* =====================================================================
+ *  MediaPipe 手势识别
+ * ===================================================================== */
+async function setupHandTracking() {
+  videoEl  = document.getElementById('webcam');
+  cvCanvas = document.getElementById('cvCanvas');
+  cvCtx    = cvCanvas.getContext('2d', { willReadFrequently: true });
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { width: 640, height: 480, facingMode: 'user' },
+      audio: false
+    });
+    videoEl.srcObject = stream;
+    await videoEl.play();
+  } catch (err) {
+    console.warn('[CV] 摄像头不可用：', err);
+    return;
+  }
+
+  try {
+    const vision = await FilesetResolver.forVisionTasks(
+      'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/wasm'
+    );
+    const modelAssetPath =
+      'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+
+    try {
+      handLandmarker = await HandLandmarker.createFromOptions(vision, {
+        baseOptions: { modelAssetPath, delegate: 'GPU' },
+        runningMode: 'VIDEO',
+        numHands: 1
+      });
+    } catch (gpuError) {
+      console.warn('[CV] GPU 手势推理不可用，改用 CPU：', gpuError);
+      handLandmarker = await HandLandmarker.createFromOptions(vision, {
+        baseOptions: { modelAssetPath, delegate: 'CPU' },
+        runningMode: 'VIDEO',
+        numHands: 1
+      });
+    }
+
+    handReady = true;
+    console.log('[CV] HandLandmarker ready');
+  } catch (err) {
+    console.warn('[CV] 手部模型加载失败：', err);
+  }
+}
+
+function processHandFrame(now) {
+  if (!handReady || !handLandmarker || !videoEl) return;
+  if (videoEl.readyState < 2) return;
+
+  /* 避免同一帧重复推理 */
+  if (videoEl.currentTime === lastVideoTime) return;
+  lastVideoTime = videoEl.currentTime;
+
+  let results;
+  try {
+    results = handLandmarker.detectForVideo(videoEl, now);
+  } catch (e) {
+    return;
+  }
+
+  if (results && results.landmarks && results.landmarks.length > 0) {
+    const lm = results.landmarks[0];
+
+    /* 绘制缩略图（不可见容器，但保留推理流程） */
+    if (cvCtx) {
+      cvCtx.save();
+      cvCtx.clearRect(0, 0, 160, 120);
+      cvCtx.scale(160 / (videoEl.videoWidth || 640), 120 / (videoEl.videoHeight || 480));
+      cvCtx.fillStyle = 'rgba(212,175,55,0.9)';
+      for (const pt of lm) {
+        cvCtx.beginPath();
+        cvCtx.arc(pt.x * (videoEl.videoWidth || 640), pt.y * (videoEl.videoHeight || 480), 3, 0, TAU);
+        cvCtx.fill();
+      }
+      cvCtx.restore();
+    }
+
+    detectGesture(lm);
+
+    /* 手掌中心（landmark 9）映射容器旋转 */
+    STATE.hand = { x: lm[9].x, y: lm[9].y };
+
+  } else {
+    STATE.hand = null;
+  }
+}
+
+function detectGesture(lm) {
+  const now = performance.now();
+  /* 冷却，防止手势抖动反复触发 */
+  if (now - STATE.lastGestureChange < 600) return;
+
+  const thumbTip = lm[4];
+  const indexTip = lm[8];
+  const wrist    = lm[0];
+
+  /* Pinch：拇指尖 ↔ 食指尖 */
+  const pinchDist = Math.hypot(
+    thumbTip.x - indexTip.x,
+    thumbTip.y - indexTip.y
+  );
+
+  /* 四指尖（食指 / 中指 / 无名指 / 小指）到手腕的平均距离 */
+  const tips = [lm[8], lm[12], lm[16], lm[20]];
+  let avgDist = 0;
+  for (let i = 0; i < tips.length; i++) {
+    avgDist += Math.hypot(tips[i].x - wrist.x, tips[i].y - wrist.y);
+  }
+  avgDist /= tips.length;
+
+  let next = null;
+
+  if (pinchDist < 0.05)        next = 'FOCUS';
+  else if (avgDist < 0.25)     next = 'Bus';
+  else if (avgDist > 0.40)     next = 'SCATTER';
+
+  if (next && next !== STATE.mode) {
+    setMode(next);
+  }
+}
+
+function setMode(mode, focusPhoto = null) {
+  if (STATE.mode === mode && (mode !== 'FOCUS' || !focusPhoto || STATE.focusPhoto === focusPhoto)) return;
+
+  STATE.mode = mode;
+  STATE.lastGestureChange = performance.now();
+  STATE.lastGestureMode = mode;
+
+  /* FOCUS：随机选一张照片作为目标 */
+  if (mode === 'FOCUS') {
+    STATE.focusPhoto = focusPhoto || (photos.length > 0
+      ? photos[Math.floor(Math.random() * photos.length)]
+      : null);
+  } else {
+    STATE.focusPhoto = null;
+  }
+
+  updateModeBadge();
+}
+
+function updateModeBadge() {
+  const badge = document.getElementById('modeBadge');
+  badge.classList.toggle('active', STATE.mode !== 'Bus');
+  const caption = document.getElementById('photoCaption');
+  caption.textContent = STATE.mode === 'FOCUS' && STATE.focusPhoto
+    ? STATE.focusPhoto.note
+    : '';
+}
+
+let managerPreviewUrls = [];
+
+function revokeManagerPreviewUrls() {
+  for (const url of managerPreviewUrls) URL.revokeObjectURL(url);
+  managerPreviewUrls = [];
+}
+
+function setManagerStatus(message, isError = false) {
+  const status = document.getElementById('managerStatus');
+  status.textContent = message;
+  status.style.color = isError ? '#ffb4a8' : '#fceea7';
+}
+
+function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error || new Error('照片读取失败。'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+function readBlobAsText(blob) {
+  if (typeof blob.text === 'function') return blob.text();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(reader.error || new Error('照片包读取失败。'));
+    reader.readAsText(blob);
+  });
+}
+
+function validateImageBlob(blob) {
+  if (typeof window.createImageBitmap === 'function') {
+    return window.createImageBitmap(blob).then((bitmap) => {
+      bitmap.close();
+    }).catch(() => {
+      throw new Error('照片包中有无法解码的图片。');
+    });
+  }
+
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    const url = URL.createObjectURL(blob);
+    image.onload = () => {
+      URL.revokeObjectURL(url);
+      resolve();
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('照片包中有无法解码的图片。'));
+    };
+    image.src = url;
+  });
+}
+
+function archiveDataUrlToBlob(dataUrl) {
+  const match = /^data:(image\/[a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/=\r\n]+)$/i.exec(dataUrl);
+  if (!match) throw new Error('照片包中包含无效的图片数据。');
+  const type = match[1].toLowerCase();
+  if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/bmp', 'image/avif'].includes(type)) {
+    throw new Error('照片包仅支持 JPEG、PNG、WebP、GIF、BMP 和 AVIF 图片。');
+  }
+
+  const binary = atob(match[2].replace(/\s/g, ''));
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return new Blob([bytes], { type });
+}
+
+async function parsePhotoArchive(file) {
+  if (file.size > MAX_ARCHIVE_BYTES) {
+    throw new Error('照片包超过 100 MB，请拆分后再导入。');
+  }
+
+  let archive;
+  try {
+    archive = JSON.parse(await readBlobAsText(file));
+  } catch (error) {
+    throw new Error(`照片包不是有效的 JSON：${error.message}`);
+  }
+
+  if (archive?.format !== 'time-photo-wall' || archive.version !== 1 || !Array.isArray(archive.photos)) {
+    throw new Error('照片包格式不受支持，请选择本页面导出的 JSON 文件。');
+  }
+  if (archive.photos.length > MAX_ARCHIVE_PHOTOS) {
+    throw new Error(`单个照片包最多支持 ${MAX_ARCHIVE_PHOTOS} 张照片。`);
+  }
+
+  const records = [];
+  let totalImageBytes = 0;
+  for (const photo of archive.photos) {
+    if (!photo || typeof photo.image !== 'string') {
+      throw new Error('照片包中存在缺少图片数据的记录。');
+    }
+
+    const blob = archiveDataUrlToBlob(photo.image);
+    totalImageBytes += blob.size;
+    if (totalImageBytes > MAX_ARCHIVE_BYTES * 0.72) {
+      throw new Error('照片包中的图片总量过大，请拆分后再导入。');
+    }
+
+    await validateImageBlob(blob);
+
+    const timestamp = Date.parse(photo.createdAt);
+    records.push({
+      id: createPhotoId(),
+      name: typeof photo.name === 'string' ? photo.name.slice(0, 255) : '',
+      note: typeof photo.note === 'string' ? photo.note.slice(0, 500) : '',
+      createdAt: Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : new Date().toISOString(),
+      blob
+    });
+  }
+
+  return records;
+}
+
+async function refreshPhotoManager() {
+  const list = document.getElementById('managerPhotoList');
+  revokeManagerPreviewUrls();
+  while (list.firstChild) list.removeChild(list.firstChild);
+
+  try {
+    const records = await getStoredPhotos();
+    records.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    if (records.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'photo-row-copy';
+      empty.textContent = '当前浏览器还没有保存的照片。';
+      list.appendChild(empty);
+      return;
+    }
+
+    for (const record of records) {
+      const row = document.createElement('article');
+      row.className = 'photo-row';
+
+      const image = document.createElement('img');
+      const previewUrl = URL.createObjectURL(record.blob);
+      managerPreviewUrls.push(previewUrl);
+      image.src = previewUrl;
+      image.alt = record.name || '本地照片';
+
+      const copy = document.createElement('div');
+      copy.className = 'photo-row-copy';
+      const name = document.createElement('strong');
+      name.textContent = record.name || '未命名照片';
+      const note = document.createElement('span');
+      note.textContent = record.note || '（无备注）';
+      copy.append(name, note);
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.dataset.photoId = record.id;
+      remove.textContent = '删除';
+      remove.setAttribute('aria-label', `删除照片：${record.name || '未命名照片'}`);
+
+      row.append(image, copy, remove);
+      list.appendChild(row);
+    }
+  } catch (error) {
+    console.error('[Photo] 无法读取本地照片库：', error);
+    setManagerStatus(`读取本地照片失败：${error.message}`, true);
+  }
+}
+
+function removePhotoFromScene(storageId) {
+  const index = photos.findIndex(photo => photo.storageId === storageId);
+  if (index < 0) return;
+
+  const photo = photos[index];
+  if (STATE.focusPhoto === photo) setMode('Bus');
+  scene.remove(photo.mesh);
+  photo.mesh.traverse((object) => {
+    if (object.geometry) object.geometry.dispose();
+    if (object.material) {
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      for (const material of materials) {
+        if (material.map) material.map.dispose();
+        material.dispose();
+      }
+    }
+  });
+  photos.splice(index, 1);
+}
+
+/* =====================================================================
+ *  UI 与事件绑定
+ * ===================================================================== */
+function bindEvents() {
+  const managementControl = document.getElementById('managementControl');
+  const managementToggle = document.getElementById('managementToggle');
+  const managementPanel = document.getElementById('managementPanel');
+  const photoNoteModal = document.getElementById('photoNoteModal');
+  const photoPreview = document.getElementById('photoPreview');
+  const photoNoteFileName = document.getElementById('photoNoteFileName');
+  const photoNote = document.getElementById('photoNote');
+  const photoSaveStatus = document.getElementById('photoSaveStatus');
+  const managerPhotoList = document.getElementById('managerPhotoList');
+
+  const fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.accept = 'image/*';
+  fileInput.style.display = 'none';
+  document.body.appendChild(fileInput);
+
+  const archiveInput = document.getElementById('photoArchiveInput');
+
+  function closePendingPhoto(discard = false) {
+    photoNoteModal.hidden = true;
+    photoPreview.removeAttribute('src');
+    photoNoteFileName.textContent = '';
+    photoNote.value = '';
+    photoSaveStatus.textContent = '';
+    if (discard && pendingPhotoTexture) pendingPhotoTexture.dispose();
+    pendingPhotoTexture = null;
+    pendingPhotoBlob = null;
+  }
+
+  function setManagementOpen(open) {
+    managementPanel.hidden = !open;
+    managementControl.classList.toggle('open', open);
+    managementToggle.setAttribute('aria-expanded', String(open));
+    managementToggle.setAttribute('aria-label', open ? '收起' : '展开');
+    if (open) {
+      positionManagementPanel();
+      refreshPhotoManager();
+    }
+    else revokeManagerPreviewUrls();
+  }
+
+  function positionManagementPanel() {
+    const controlRect = managementControl.getBoundingClientRect();
+    const margin = 12;
+    const panelWidth = Math.min(380, window.innerWidth - margin * 2);
+    const preferredHeight = Math.min(window.innerHeight - margin * 2, 620);
+    const leftCandidate = controlRect.left < window.innerWidth / 2
+      ? controlRect.right + 10
+      : controlRect.right - panelWidth;
+    const left = Math.max(margin, Math.min(leftCandidate, window.innerWidth - panelWidth - margin));
+    const spaceBelow = Math.max(0, window.innerHeight - margin - controlRect.bottom - 10);
+    const spaceAbove = Math.max(0, controlRect.top - margin - 10);
+    const placeBelow = spaceBelow >= spaceAbove;
+    const maxHeight = Math.min(preferredHeight, placeBelow ? spaceBelow : spaceAbove);
+    const top = placeBelow
+      ? controlRect.bottom + 10
+      : controlRect.top - maxHeight - 10;
+
+    managementPanel.style.width = `${panelWidth}px`;
+    managementPanel.style.left = `${left}px`;
+    managementPanel.style.top = `${top}px`;
+    managementPanel.style.height = `${maxHeight}px`;
+    managementPanel.style.maxHeight = `${maxHeight}px`;
+    managementPanel.querySelector('.manager-card').style.height = `${maxHeight}px`;
+    managementPanel.querySelector('.manager-card').style.maxHeight = `${maxHeight}px`;
+  }
+
+  let dragStart = null;
+  let dragged = false;
+  let suppressToggle = false;
+
+  managementToggle.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    dragStart = {
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      left: managementControl.getBoundingClientRect().left,
+      top: managementControl.getBoundingClientRect().top
+    };
+    dragged = false;
+    if (typeof managementToggle.setPointerCapture === 'function') {
+      managementToggle.setPointerCapture(event.pointerId);
+    }
+  });
+
+  managementToggle.addEventListener('pointermove', (event) => {
+    if (!dragStart || event.pointerId !== dragStart.pointerId) return;
+    const deltaX = event.clientX - dragStart.x;
+    const deltaY = event.clientY - dragStart.y;
+    if (!dragged && Math.hypot(deltaX, deltaY) < 6) return;
+    dragged = true;
+
+    const controlWidth = managementToggle.offsetWidth;
+    const controlHeight = managementToggle.offsetHeight;
+    const left = Math.max(8, Math.min(window.innerWidth - controlWidth - 8, dragStart.left + deltaX));
+    const top = Math.max(8, Math.min(window.innerHeight - controlHeight - 8, dragStart.top + deltaY));
+    managementControl.classList.add('dragging');
+    managementControl.classList.remove('edge-left', 'edge-top', 'edge-bottom');
+    managementControl.style.left = `${left}px`;
+    managementControl.style.top = `${top}px`;
+    managementControl.style.bottom = 'auto';
+    if (!managementPanel.hidden) positionManagementPanel();
+  });
+
+  function endManagementDrag(event) {
+    if (!dragStart || event.pointerId !== dragStart.pointerId) return;
+    if (dragged) {
+      const rect = managementControl.getBoundingClientRect();
+      const distances = [
+        { edge: 'edge-left', distance: rect.left },
+        { edge: 'edge-right', distance: window.innerWidth - rect.right },
+        { edge: 'edge-top', distance: rect.top },
+        { edge: 'edge-bottom', distance: window.innerHeight - rect.bottom }
+      ];
+      distances.sort((a, b) => a.distance - b.distance);
+      const edge = distances[0].edge;
+      managementControl.classList.remove('dragging', 'edge-left', 'edge-top', 'edge-bottom');
+      managementControl.classList.add(edge);
+      managementControl.style.left = '';
+      managementControl.style.top = '';
+      managementControl.style.right = '';
+      managementControl.style.bottom = '';
+
+      if (edge === 'edge-left' || edge === 'edge-right') {
+        managementControl.style.top = `${Math.max(8, Math.min(window.innerHeight - managementToggle.offsetHeight - 8, rect.top))}px`;
+      } else {
+        managementControl.style.left = `${Math.max(8, Math.min(window.innerWidth - managementToggle.offsetWidth - 8, rect.left))}px`;
+      }
+      if (!managementPanel.hidden) positionManagementPanel();
+      suppressToggle = true;
+      window.setTimeout(() => { suppressToggle = false; }, 250);
+    }
+    dragStart = null;
+  }
+
+  managementToggle.addEventListener('pointerup', endManagementDrag);
+  managementToggle.addEventListener('pointercancel', endManagementDrag);
+  managementToggle.addEventListener('click', () => {
+    if (suppressToggle) {
+      suppressToggle = false;
+      return;
+    }
+    setManagementOpen(managementPanel.hidden);
+  });
+
+  /* ---- H 键切换 UI 显隐 ---- */
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !photoNoteModal.hidden) {
+      closePendingPhoto(true);
+      return;
+    }
+    if (e.key === 'Escape' && !managementPanel.hidden) {
+      setManagementOpen(false);
+      return;
+    }
+
+    if (!managementPanel.hidden) return;
+
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+
+    if (e.key === 'h' || e.key === 'H') {
+      uiHidden = !uiHidden;
+      document.getElementById('title').classList.toggle('ui-hidden', uiHidden);
+      document.getElementById('uploadPanel').classList.toggle('ui-hidden', uiHidden);
+      managementControl.classList.toggle('ui-hidden', uiHidden);
+      document.getElementById('keyboardHelp').classList.toggle('ui-hidden', uiHidden);
+      return;
+    }
+
+    if (e.key === 'Escape') {
+      setMode('Bus');
+      return;
+    }
+
+    if (e.key === ' ') {
+      e.preventDefault();
+      setMode(STATE.mode === 'SCATTER' ? 'Bus' : 'SCATTER');
+      return;
+    }
+
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const currentIndex = STATE.focusPhoto ? photos.indexOf(STATE.focusPhoto) : -1;
+      const nextIndex = currentIndex >= 0 ? currentIndex : Math.min(1, photos.length - 1);
+      setMode('FOCUS', photos[nextIndex] || null);
+      return;
+    }
+
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      if (photos.length === 0) return;
+      e.preventDefault();
+      const currentIndex = photos.indexOf(STATE.focusPhoto);
+      const direction = e.key === 'ArrowRight' ? 1 : -1;
+      const startIndex = currentIndex >= 0 ? currentIndex : 0;
+      const nextIndex = (startIndex + direction + photos.length) % photos.length;
+      setMode('FOCUS', photos[nextIndex]);
+    }
+  });
+
+  /* ---- 上传逻辑 ---- */
+  document.getElementById('uploadBtn').addEventListener('click', () => {
+    fileInput.click();
+  });
+
+  document.getElementById('cancelPhotoNote').addEventListener('click', () => closePendingPhoto(true));
+  document.getElementById('savePhotoNote').addEventListener('click', async (event) => {
+    if (!pendingPhotoTexture || !pendingPhotoBlob) return;
+
+    const saveButton = event.currentTarget;
+    saveButton.disabled = true;
+    photoSaveStatus.textContent = '';
+    const record = {
+      id: createPhotoId(),
+      name: pendingPhotoBlob.name || '',
+      note: photoNote.value.trim(),
+      createdAt: new Date().toISOString(),
+      blob: pendingPhotoBlob
+    };
+
+    try {
+      await saveStoredPhotos([record]);
+      addPhotoToScene(pendingPhotoTexture, record.note, record);
+      closePendingPhoto();
+      photoNote.value = '';
+      setManagerStatus('照片已保存在当前浏览器。');
+      if (!managementPanel.hidden) await refreshPhotoManager();
+    } catch (error) {
+      console.error('[Photo] 本地保存失败：', error);
+      photoSaveStatus.textContent = `本地保存失败：${error.message}`;
+    } finally {
+      saveButton.disabled = false;
+    }
+  });
+
+  fileInput.addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+
+    const reader = new FileReader();
+
+    reader.onload = (ev) => {
+      new THREE.TextureLoader().load(ev.target.result, (t) => {
+        t.colorSpace = THREE.SRGBColorSpace;   // 关键：指定色彩空间
+        t.anisotropy = 4;
+        pendingPhotoTexture = t;
+        pendingPhotoBlob = f;
+        photoPreview.src = ev.target.result;
+        photoNoteFileName.textContent = f.name || '未命名照片';
+        photoNote.value = '';
+        photoSaveStatus.textContent = '';
+        photoNoteModal.hidden = false;
+        photoNote.focus();
+      }, undefined, (error) => {
+        console.error('[Photo] 图片加载失败：', error);
+        window.alert('图片加载失败，请选择其他图片后重试。');
+      });
+    };
+    reader.onerror = () => {
+      console.error('[Photo] 图片文件读取失败：', reader.error);
+      window.alert('图片文件读取失败，请重试。');
+    };
+    reader.readAsDataURL(f);
+
+    fileInput.value = '';
+  });
+
+  /* ---- 本地照片管理 ---- */
+  document.getElementById('importPhotoArchiveBtn').addEventListener('click', () => {
+    archiveInput.click();
+  });
+
+  archiveInput.addEventListener('change', async () => {
+    const file = archiveInput.files && archiveInput.files[0];
+    if (!file) return;
+
+    setManagerStatus('正在校验并导入照片包…');
+    try {
+      const records = await parsePhotoArchive(file);
+      if (photos.length + records.length > MAX_PHOTOS) {
+        throw new Error(`照片总数不能超过 ${MAX_PHOTOS} 张。`);
+      }
+      if (records.length > 0) await saveStoredPhotos(records);
+
+      let restored = 0;
+      for (const record of records) {
+        try {
+          const texture = await loadPhotoTexture(record.blob);
+          addPhotoToScene(texture, record.note, record);
+          restored++;
+        } catch (error) {
+          console.error('[Photo] 导入图片已保存，但无法显示：', record.id, error);
+        }
+      }
+
+      await refreshPhotoManager();
+      setManagerStatus(`照片包导入完成：${records.length} 张已保存，${restored} 张已显示。`);
+    } catch (error) {
+      console.error('[Photo] 导入照片包失败：', error);
+      setManagerStatus(`导入失败：${error.message}`, true);
+    } finally {
+      archiveInput.value = '';
+    }
+  });
+
+  document.getElementById('exportPhotoArchiveBtn').addEventListener('click', async () => {
+    setManagerStatus('正在准备照片包…');
+    try {
+      const records = await getStoredPhotos();
+      const archive = {
+        format: 'time-photo-wall',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        photos: []
+      };
+
+      let imageBytes = 0;
+      for (const record of records) {
+        imageBytes += record.blob.size;
+        if (imageBytes > MAX_ARCHIVE_BYTES * 0.72) {
+          throw new Error('照片总量超过单个备份包上限，请先分批整理。');
+        }
+        archive.photos.push({
+          name: record.name || '',
+          note: record.note || '',
+          createdAt: record.createdAt || '',
+          image: await blobToDataUrl(record.blob)
+        });
+      }
+
+      const archiveBlob = new Blob([JSON.stringify(archive)], { type: 'application/json' });
+      if (archiveBlob.size > MAX_ARCHIVE_BYTES) {
+        throw new Error('导出文件超过 100 MB，请减少照片后再导出。');
+      }
+
+      const downloadUrl = URL.createObjectURL(archiveBlob);
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      link.download = `time-photo-wall-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+      setManagerStatus(`已导出 ${records.length} 张本地照片。`);
+    } catch (error) {
+      console.error('[Photo] 导出照片包失败：', error);
+      setManagerStatus(`导出失败：${error.message}`, true);
+    }
+  });
+
+  managerPhotoList.addEventListener('click', async (event) => {
+    const button = event.target.closest('button[data-photo-id]');
+    if (!button || !window.confirm('确定删除这张本地照片吗？此操作无法撤销。')) return;
+
+    try {
+      await deleteStoredPhoto(button.dataset.photoId);
+      removePhotoFromScene(button.dataset.photoId);
+      await refreshPhotoManager();
+      setManagerStatus('照片已从当前浏览器删除。');
+    } catch (error) {
+      console.error('[Photo] 删除本地照片失败：', error);
+      setManagerStatus(`删除失败：${error.message}`, true);
+    }
+  });
+
+  document.getElementById('clearLocalPhotosBtn').addEventListener('click', async () => {
+    try {
+      const records = await getStoredPhotos();
+      if (records.length === 0) {
+        setManagerStatus('当前浏览器没有需要删除的照片。');
+        return;
+      }
+      if (!window.confirm(`确定清空当前浏览器中的 ${records.length} 张照片吗？此操作无法撤销。`)) return;
+
+      await clearStoredPhotos();
+      for (const photo of [...photos]) {
+        if (photo.storageId) removePhotoFromScene(photo.storageId);
+      }
+      await refreshPhotoManager();
+      setManagerStatus('本地照片已清空。');
+    } catch (error) {
+      console.error('[Photo] 清空本地照片失败：', error);
+      setManagerStatus(`清空失败：${error.message}`, true);
+    }
+  });
+
+  /* ---- 窗口尺寸 ---- */
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (!managementPanel.hidden) positionManagementPanel();
+      if (!renderer) return;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h);
+      composer.setSize(w, h);
+    }, 160);
+  }, { passive: true });
+
+  /* ---- 页面隐藏时暂停渲染，避免后台空转 ---- */
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      lastFrameTime = 0;
+    }
+  });
+}
+
+/* =====================================================================
+ *  启动
+ * ===================================================================== */
+async function main() {
+  /* 1. 场景与渲染管线 */
+  initScene();
+
+  /* 2. 内容：粒子 + 照片 */
+  buildParticles();
+
+  const defaultTex = createDefaultPhotoTexture();
+  addPhotoToScene(defaultTex);
+
+  /* 初始位置直接落到树形，避免开场从原点飞散 */
+  computeTreeTargets();
+  for (const p of particles) {
+    p.mesh.position.copy(p.targetPos);
+    p.currentScale = 1;
+  }
+  for (const ph of photos) {
+    ph.mesh.position.copy(ph.targetPos);
+    ph.currentScale = 1;
+  }
+
+  /* 3. 事件 */
+  bindEvents();
+  updateModeBadge();
+
+  try {
+    const restored = await restoreLocalPhotos();
+    computeTreeTargets();
+    for (const photo of photos) {
+      photo.mesh.position.copy(photo.targetPos);
+      photo.currentScale = 1;
+    }
+    if (restored.failed > 0) {
+      setManagerStatus(`有 ${restored.failed} 张本地照片无法读取，请在照片管理中检查备份。`, true);
+    }
+  } catch (error) {
+    console.error('[Photo] 本地照片库初始化失败：', error);
+    setManagerStatus(`无法读取本地照片：${error.message}`, true);
+  }
+
+  /* 4. 启动主循环 */
+  requestAnimationFrame(animate);
+
+  /* 5. 异步加载手部模型（不阻塞首屏） */
+  setupHandTracking().catch((e) => console.warn(e));
+
+  /* 6. 淡出 Loader */
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 500);
+}
+
+main().catch((err) => {
+  console.error('[Fatal]', err);
+  const loader = document.getElementById('loader');
+  if (loader) {
+    loader.querySelector('.loader-text').textContent = '无法启动 3D 场景，请检查浏览器与网络';
+  }
+  const notice = document.getElementById('compatNotice');
+  if (notice) {
+    notice.hidden = false;
+    notice.textContent = '照片墙无法启动：请使用支持 WebGL 2 的较新浏览器，并允许加载页面所需的 CDN 资源。键盘和照片管理需要 JavaScript 模块支持。';
+  }
+});
+</script>
+
+</body>
+</html>
