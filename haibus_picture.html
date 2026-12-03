@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HaiBuS / 照片墙</title>
+<title>HaiBuS / 采光墙</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -504,11 +504,11 @@
 
   <!-- 手势模式提示 -->
   <a id="modeBadge" href="https://seanodeep.github.io" target="_blank" rel="noopener noreferrer" aria-label="访问 HAI.BUS 网站（在新标签页打开）">HAI.BUS</a>
-  <div id="keyboardHelp">空格：收拢 / 散开<br>Enter：展开照片 · ← →：切换<br>Esc：返回照片墙</div>
+  <div id="keyboardHelp">空格：收拢 / 散开<br>Enter：展开照片 <br> ← →：切换<br>Esc：返回照片墙</div>
   <div id="photoCaption" aria-live="polite"></div>
 
   <aside id="uploadPanel" aria-label="添加照片">
-    <button id="uploadBtn" type="button">添加回忆照片</button>
+    <button id="uploadBtn" type="button">添加回忆</button>
 
   </aside>
 
@@ -516,7 +516,7 @@
     <h2 id="photoNoteTitle">为这张回忆留句话</h2>
     <img id="photoPreview" alt="待添加照片预览">
     <p id="photoNoteFileName"></p>
-    <label for="photoNote">照片备注（可选）</label>
+    <label for="photoNote">照片备注</label>
     <textarea id="photoNote" maxlength="500" placeholder="写下这张照片背后的故事…"></textarea>
     <p id="photoSaveStatus" role="alert"></p>
     <div class="upload-actions">
@@ -532,12 +532,12 @@
     </button>
     <aside id="managementPanel" aria-labelledby="managerTitle" hidden>
       <section class="manager-card">
-        <h2 id="managerTitle">相册管理</h2>
-        <p id="remotePhotoHelp">将素材上传到 media.json 中 source 指定的目录，再把文件名加入 list；可用 remark 设置时光墙备注，留空时默认文件名。跨域图片源需允许匿名 CORS。</p>
+        <h2 id="managerTitle">记忆管理</h2>
+        <p id="remotePhotoHelp">将素材上传到 media.json 中 source 指定的目录<br>回忆只存在于您的本地设备，如需发布至公网请与网站管理员联系.</p>
         <div class="manager-toolbar">
           <button id="importPhotoArchiveBtn" type="button">导入备份</button>
           <button id="exportPhotoArchiveBtn" type="button">导出备份</button>
-          <button id="clearLocalPhotosBtn" type="button">清空相册</button>
+          <button id="clearLocalPhotosBtn" type="button">清空记忆</button>
         </div>
         <input id="photoArchiveInput" type="file" accept="application/json,.json" hidden>
         <div id="managerPhotoList"></div>
