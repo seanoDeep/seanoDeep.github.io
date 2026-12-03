@@ -45,7 +45,12 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ========== 主题切换 ========== */
   const themeToggle = document.getElementById('theme-toggle');
   const themeIcon = themeToggle.querySelector('i');
-  const savedTheme = localStorage.getItem('theme') || 'light';
+  let savedTheme = 'light';
+  try {
+    savedTheme = localStorage.getItem('theme') || savedTheme;
+  } catch (error) {
+    console.warn('[Theme] 无法读取主题偏好：', error);
+  }
   document.documentElement.setAttribute('data-theme', savedTheme);
   updateThemeIcon(savedTheme);
 
@@ -53,24 +58,241 @@ document.addEventListener('DOMContentLoaded', () => {
     const current = document.documentElement.getAttribute('data-theme');
     const next = current === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('theme', next);
+    try {
+      localStorage.setItem('theme', next);
+    } catch (error) {
+      console.warn('[Theme] 无法保存主题偏好：', error);
+    }
     updateThemeIcon(next);
   });
 
   function updateThemeIcon(theme) {
     themeIcon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+    themeToggle.setAttribute('aria-label', theme === 'dark' ? '切换到浅色模式' : '切换到深色模式');
+  }
+
+  /* ========== 页面内搜索 ========== */
+  document.querySelectorAll('.site-search').forEach(searchForm => {
+    const searchInput = searchForm.querySelector('input');
+    const searchStatus = searchForm.querySelector('.search-status');
+    let highlightedTarget = null;
+    let highlightTimeout;
+
+    searchForm.addEventListener('submit', event => {
+      event.preventDefault();
+      if (window.innerWidth <= 480 && !searchForm.classList.contains('is-expanded')) {
+        searchForm.classList.add('is-expanded');
+        searchForm.querySelector('button[type="submit"]').setAttribute('aria-expanded', 'true');
+        searchInput.focus();
+        return;
+      }
+
+      const query = searchInput.value.trim().toLocaleLowerCase();
+      if (!query) {
+        searchStatus.textContent = '请输入要搜索的关键词。';
+        searchInput.focus();
+        return;
+      }
+
+      const match = Array.from(document.querySelectorAll(
+        'h1, h2, h3, h4, p, .service-card, .feature-card, .video-card, .review-item'
+      )).find(element =>
+        !element.closest('header, footer, .modal-overlay') &&
+        element.textContent.toLocaleLowerCase().includes(query)
+      );
+
+      if (!match) {
+        searchStatus.textContent = `当前页面未找到“${searchInput.value.trim()}”。`;
+        return;
+      }
+
+      const target = match.closest('.service-card, .feature-card, .video-card, .review-item') || match;
+      if (highlightedTarget) highlightedTarget.classList.remove('search-result');
+      window.clearTimeout(highlightTimeout);
+      highlightedTarget = target;
+      target.classList.add('search-result');
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      searchStatus.textContent = `已找到：${match.textContent.trim().slice(0, 80)}`;
+      highlightTimeout = window.setTimeout(() => {
+        target.classList.remove('search-result');
+        highlightedTarget = null;
+      }, 2200);
+    });
+
+    document.addEventListener('click', event => {
+      if (searchForm.contains(event.target)) return;
+      searchForm.classList.remove('is-expanded');
+      searchForm.querySelector('button[type="submit"]').setAttribute('aria-expanded', 'false');
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth <= 480) return;
+      searchForm.classList.remove('is-expanded');
+      searchForm.querySelector('button[type="submit"]').setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  /* ========== 首页云端视频轮播 ========== */
+  const mediaShowcase = document.querySelector('.media-showcase');
+  if (mediaShowcase) {
+    const video = document.getElementById('media-video');
+    const status = document.getElementById('media-video-status');
+    const counter = document.getElementById('media-video-counter');
+    const previousButton = document.getElementById('media-video-previous');
+    const nextButton = document.getElementById('media-video-next');
+    const playableVideoTypes = {
+      mp4: 'video/mp4',
+      webm: 'video/webm',
+      ogv: 'video/ogg'
+    };
+    let playlist = [];
+    let currentIndex = -1;
+
+    function setVideoStatus(message) {
+      status.textContent = message;
+    }
+
+    function getMediaBase(source) {
+      if (typeof source !== 'string' || !source.trim()) {
+        throw new Error('media.json 需要配置素材根地址 source。');
+      }
+
+      const base = new URL(source.trim(), window.location.href);
+      if (base.protocol !== 'https:' &&
+          !(base.protocol === 'http:' && base.origin === window.location.origin)) {
+        throw new Error('素材根地址必须使用 HTTPS，或使用本站同源地址。');
+      }
+      if (base.search || base.hash) {
+        throw new Error('素材根地址不能包含查询参数或片段。');
+      }
+      if (!base.pathname.endsWith('/')) base.pathname += '/';
+      return base;
+    }
+
+    function getMediaUrl(key, base) {
+      if (typeof key !== 'string' || !key.trim()) {
+        throw new Error('素材 key 不能为空。');
+      }
+
+      const normalizedKey = key.trim().replace(/^\/+/, '');
+      if (/^[a-z][a-z\d+.-]*:/i.test(normalizedKey) || normalizedKey.startsWith('//')) {
+        throw new Error('素材 key 必须是相对于 source 的路径。');
+      }
+
+      const url = new URL(normalizedKey, base);
+      if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) {
+        throw new Error('素材 key 不能跳出 source 指定的目录。');
+      }
+      return url;
+    }
+
+    function playVideo(index) {
+      if (playlist.length === 0) return;
+      currentIndex = (index + playlist.length) % playlist.length;
+      const item = playlist[currentIndex];
+      mediaShowcase.classList.add('has-source');
+      mediaShowcase.hidden = false;
+      video.src = item.url.href;
+      video.hidden = false;
+      video.load();
+      counter.textContent = `${currentIndex + 1} / ${playlist.length}`;
+      setVideoStatus(item.label);
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        setVideoStatus(`${item.label} · 点击播放器开始播放`);
+        return;
+      }
+
+      video.play().catch(error => {
+        if (error.name === 'AbortError') return;
+        if (error.name === 'NotAllowedError') {
+          setVideoStatus(`${item.label} · 点击播放器开始播放`);
+          return;
+        }
+        console.error('[Media] 首页视频播放失败：', item.url.href, error);
+        mediaShowcase.hidden = true;
+      });
+    }
+
+    previousButton.addEventListener('click', () => playVideo(currentIndex - 1));
+    nextButton.addEventListener('click', () => playVideo(currentIndex + 1));
+    video.addEventListener('ended', () => playVideo(currentIndex + 1));
+    video.addEventListener('error', () => {
+      if (currentIndex < 0) return;
+      const item = playlist[currentIndex];
+      const error = video.error;
+      console.error('[Media] 首页视频加载失败：', item.url.href, error);
+      mediaShowcase.hidden = true;
+    });
+
+    async function loadVideoPlaylist() {
+      try {
+        const response = await fetch('./media.json', { cache: 'no-store' });
+        if (!response.ok) throw new Error(`media.json 请求失败（HTTP ${response.status}）。`);
+
+        const manifest = await response.json();
+        if (!manifest || !Array.isArray(manifest.list)) {
+          throw new Error('media.json 格式无效：需要包含 list 数组。');
+        }
+        const mediaBase = getMediaBase(manifest.source);
+
+        const videos = [];
+        const unsupported = [];
+        for (const item of manifest.list) {
+          if (!item || item.type !== 'video' || typeof item.key !== 'string' || !item.key.trim()) continue;
+
+          try {
+            const url = getMediaUrl(item.key, mediaBase);
+
+            const fileName = url.pathname.split('/').pop() || '云端视频';
+            let label = fileName;
+            try {
+              label = decodeURIComponent(fileName);
+            } catch (error) {
+              console.warn('[Media] 视频文件名编码无效：', fileName, error);
+            }
+
+            const entry = { url, label };
+            const extension = url.pathname.split('.').pop().toLowerCase();
+            if (playableVideoTypes[extension] && video.canPlayType(playableVideoTypes[extension])) {
+              videos.push(entry);
+            } else {
+              unsupported.push(entry);
+            }
+          } catch (error) {
+            console.warn('[Media] 跳过无效的视频地址：', item.key, error);
+          }
+        }
+
+        if (videos.length === 0) {
+          console.info('[Media] 未找到当前浏览器可播放的视频，已隐藏视频页。', unsupported.map(item => item.label));
+          return;
+        }
+
+        playlist = videos;
+        previousButton.disabled = videos.length < 2;
+        nextButton.disabled = videos.length < 2;
+        playVideo(0);
+      } catch (error) {
+        mediaShowcase.hidden = true;
+        console.error('[Media] 无法加载首页视频清单：', error);
+      }
+    }
+
+    loadVideoPlaylist();
   }
 
   /* ========== 导航栏滚动效果 ========== */
   const header = document.getElementById('header');
   const backToTop = document.getElementById('back-to-top');
+  const backToTopThreshold = backToTop ? Number(backToTop.dataset.showAfter) || 600 : 600;
 
   window.addEventListener('scroll', () => {
     // 导航栏阴影
     header.classList.toggle('scrolled', window.scrollY > 50);
 
     // 回到顶部按钮
-    if (backToTop) backToTop.classList.toggle('show', window.scrollY > 600);
+    if (backToTop) backToTop.classList.toggle('show', window.scrollY > backToTopThreshold);
 
     // 高亮当前导航链接
     updateActiveNav();
@@ -85,20 +307,17 @@ document.addEventListener('DOMContentLoaded', () => {
     navMenu.classList.add('show');
     navBackdrop.classList.add('show');
     navToggle.querySelector('i').className = 'fas fa-times';
+    navToggle.setAttribute('aria-label', '关闭导航菜单');
+    navToggle.setAttribute('aria-expanded', 'true');
     document.body.style.overflow = 'hidden';
-    // 自动展开所有含内容的二级导航
-    navMenu.querySelectorAll('.nav__dropdown-wrapper').forEach(w => {
-      if (w.querySelector('.collapse-inner')) w.classList.add('open');
-    });
-    navMenu.querySelectorAll('.nav__submenu-wrapper').forEach(w => {
-      if (w.querySelector('.collapse-inner')) w.classList.add('open');
-    });
   }
 
   function closeMobileMenu() {
     navMenu.classList.remove('show');
     navBackdrop.classList.remove('show');
     navToggle.querySelector('i').className = 'fas fa-bars';
+    navToggle.setAttribute('aria-label', '打开导航菜单');
+    navToggle.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
     // 收起所有展开的子菜单，重置状态
     navMenu.querySelectorAll('.nav__dropdown-wrapper.open, .nav__submenu-wrapper.open').forEach(w => {
@@ -145,6 +364,7 @@ document.addEventListener('DOMContentLoaded', () => {
     dropdownLink.addEventListener('click', function (e) {
       if (!hasContent) return; // 无下拉内容，放行默认跳转
       e.preventDefault();
+      if (!isMobile()) return;
 
       const wasOpen = wrapper.classList.contains('open');
 
@@ -172,7 +392,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (newsLink) {
     const newsWrapper = newsLink.closest('.nav__dropdown-wrapper');
     newsLink.addEventListener('click', () => {
-      if (!newsWrapper) return;
+      if (!newsWrapper || !isMobile()) return;
       // 已展开 → 保持展开；未展开 → 展开（与其它一级菜单一致，互斥收起其他项）
       if (!newsWrapper.classList.contains('open')) {
         document.querySelectorAll('.nav__dropdown-wrapper.open').forEach(w => {
@@ -189,6 +409,7 @@ document.addEventListener('DOMContentLoaded', () => {
    */
   document.querySelectorAll('.nav__dropdown-link--sub').forEach(subLink => {
     subLink.addEventListener('click', function (e) {
+      if (!isMobile()) return;
       e.preventDefault();
       e.stopPropagation();
       const wrapper = this.closest('.nav__submenu-wrapper');
@@ -208,89 +429,15 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /**
-   * 下拉菜单项（带筛选）点击：关闭菜单 → 滚动到作品区 → 触发筛选
-   */
-  document.querySelectorAll('.nav__dropdown-link[data-portfolio-filter]').forEach(link => {
-    link.addEventListener('click', (e) => {
-      if (!isMobile()) return;
-      const homeSection = document.getElementById('home');
-      // 非首页：关闭菜单并放行原生锚点跳转
-      if (!homeSection) {
-        closeMobileMenu();
-        return;
-      }
-      e.preventDefault();
-      closeMobileMenu();
-      homeSection.scrollIntoView({ behavior: 'smooth' });
-      setTimeout(() => {
-        const filterBtn = document.querySelector(`.hero__carousel-filter[data-filter="${link.dataset.portfolioFilter}"]`);
-        if (filterBtn) filterBtn.click();
-      }, 400);
-    });
-  });
-
-  /**
    * 其他下拉链接点击：关闭菜单（排除已单独处理的）
    */
   document.querySelectorAll('.nav__dropdown-link').forEach(link => {
     link.addEventListener('click', () => {
       if (!isMobile()) return;
       if (link.classList.contains('nav__dropdown-link--sub')) return;
-      if (link.dataset.portfolioFilter) return;
-      if (link.id === 'nav-resume-download') return;
       closeMobileMenu();
     });
   });
-
-  /**
-   * 简历下载：弹窗提示
-   */
-  const resumeDownloadLink = document.getElementById('nav-resume-download');
-  if (resumeDownloadLink) {
-    resumeDownloadLink.addEventListener('click', (e) => {
-      if (!isMobile()) return;
-      e.preventDefault();
-      alert('请与管理员联系获取授权码');
-      window.open('https://pan.baidu.com/s/1lZLtCSo5SQx34tonhAD1AQ', '_blank');
-      closeMobileMenu();
-    });
-  }
-
-  /* ========== 关于模块视频：移动端兼容性检测 ========== */
-  const aboutVideo = document.getElementById('about-video');
-  if (aboutVideo) {
-    const isMobileViewport = () => window.matchMedia('(max-width: 768px)').matches;
-
-    // 隐藏视频及其容器，避免移动端留下空白占位
-    const hideAboutVideo = () => {
-      const wrapper = aboutVideo.closest('.about__image');
-      if (wrapper) wrapper.classList.add('about__image--hidden');
-      aboutVideo.pause();
-      aboutVideo.removeAttribute('src');
-      aboutVideo.load();
-    };
-
-    // 1. 静态检测：HLS(m3u8) 仅 Safari 内核移动端原生支持
-    const hlsSupported = aboutVideo.canPlayType('application/vnd.apple.mpegurl') !== '';
-    const autoplaySupported = 'play' in aboutVideo;
-
-    if (isMobileViewport() && (!hlsSupported || !autoplaySupported)) {
-      hideAboutVideo();
-    } else {
-      // 2. 运行期兜底：移动端解码/加载失败时自动隐藏
-      aboutVideo.addEventListener('error', () => {
-        if (isMobileViewport()) hideAboutVideo();
-      }, { once: true });
-
-      // 3. 自动播放被系统策略拦截时，移动端不渲染该视频
-      const playPromise = typeof aboutVideo.play === 'function' ? aboutVideo.play() : null;
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {
-          if (isMobileViewport()) hideAboutVideo();
-        });
-      }
-    }
-  }
 
   /* ========== 当前导航高亮 ========== */
   function updateActiveNav() {
@@ -343,10 +490,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (entry.isIntersecting) {
         // 数字递增
         if (entry.target.closest('#about')) animateCounters();
-        // 通用 reveal 动画
-        if (entry.target.classList.contains('reveal')) {
-          entry.target.classList.add('visible');
-        }
       }
     });
   }, observerOptions);
@@ -383,6 +526,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const contactOpen = document.getElementById('contact-open');
+  if (contactOpen) {
+    contactOpen.addEventListener('click', openContactModal);
+  }
+
   // ESC 关闭联系弹窗
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && contactModal && contactModal.classList.contains('show')) {
@@ -395,7 +543,6 @@ document.addEventListener('DOMContentLoaded', () => {
       e.preventDefault();
       const btn = contactForm.querySelector('.btn');
       const btnText = btn.querySelector('.btn__text');
-      const originalText = btnText.textContent;
 
       // 收集表单数据
       const name = document.getElementById('contact-name').value.trim();
@@ -407,51 +554,26 @@ document.addEventListener('DOMContentLoaded', () => {
       const body = `姓名：${name}\n邮箱：${email}\n主题：${subject || '（无）'}\n\n需求描述：\n${message}`;
 
       // 构建 mailto 链接
-      const mailtoLink = `mailto:AAAAAA?subject=${encodeURIComponent(subject || '来自网站的咨询')}&body=${encodeURIComponent(body)}`;
-
-      btnText.textContent = '唤起中...';
-      btn.disabled = true;
-
-      setTimeout(() => {
-        window.location.href = mailtoLink;
-        btnText.textContent = originalText;
-        btn.disabled = false;
-        contactForm.reset();
-        closeContactModal();
-      }, 500);
+      const mailtoLink = `mailto:1049329211@qq.com?subject=${encodeURIComponent(subject || '来自网站的咨询')}&body=${encodeURIComponent(body)}`;
+      btnText.textContent = '正在打开邮件客户端…';
+      window.location.href = mailtoLink;
+      window.setTimeout(() => {
+        btnText.textContent = '打开邮件草稿';
+      }, 1500);
     });
   }
 
-  /* ========== 页脚订阅表单 → 触发联系弹窗 ========== */
+  /* ========== 页脚订阅表单 → 邮件草稿 ========== */
   const subscribeForm = document.getElementById('subscribe-form');
   const subscribeEmail = document.getElementById('subscribe-email');
-
-  function validateEmail(email) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  }
 
   if (subscribeForm) {
     subscribeForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const email = subscribeEmail.value.trim();
-
-      if (!email) {
-        alert('请输入邮箱地址');
-        return;
-      }
-      if (!validateEmail(email)) {
-        alert('请输入有效的邮箱地址');
-        return;
-      }
-
-      // 将邮箱预填到联系表单
-      const contactEmailInput = document.getElementById('contact-email');
-      if (contactEmailInput) {
-        contactEmailInput.value = email;
-      }
-
-      openContactModal();
-      subscribeForm.reset();
+      const subject = encodeURIComponent('HaiBus 动态订阅申请');
+      const body = encodeURIComponent(`请将以下邮箱加入 HaiBus 动态订阅：\n${email}`);
+      window.location.href = `mailto:1049329211@qq.com?subject=${subject}&body=${body}`;
     });
   }
 
@@ -460,23 +582,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const aboutRect = aboutSection ? aboutSection.getBoundingClientRect() : null;
     if (aboutRect && aboutRect.top < window.innerHeight) animateCounters();
   }, 300);
-
-  /* ========== 桌面端：下拉菜单项点击筛选 ========== */
-  document.querySelectorAll('.nav__dropdown-link[data-portfolio-filter]').forEach(link => {
-    link.addEventListener('click', (e) => {
-      if (isMobile()) return; // 移动端由上面的 handler 处理
-      const homeSection = document.getElementById('home');
-      // 非首页：无筛选目标，放行原生锚点跳转
-      if (!homeSection) return;
-      e.preventDefault();
-      const filterValue = link.dataset.portfolioFilter;
-      homeSection.scrollIntoView({ behavior: 'smooth' });
-      const filterBtn = document.querySelector(`.hero__carousel-filter[data-filter="${filterValue}"]`);
-      if (filterBtn) {
-        setTimeout(() => filterBtn.click(), 500);
-      }
-    });
-  });
 
   /* ========== 登录 / 注册弹窗 ========== */
   const loginModal = document.getElementById('login-modal');
@@ -574,32 +679,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (carouselStage && carouselPrev && carouselNext) {
     const allCards = Array.from(carouselStage.querySelectorAll('.hero__carousel-card'));
-    let visibleCards = allCards.slice();
     let currentIndex = 0;
     let autoPlayTimer = null;
     let isPaused = false;
 
     const STATES = ['hidden-left', 'prev', 'active', 'next', 'hidden-right'];
 
-    // 应用筛选：按 data-category 过滤可见卡牌
-    function applyFilter(filter) {
-      visibleCards = filter === 'all'
-        ? allCards.slice()
-        : allCards.filter(c => c.dataset.category === filter);
-
-      // 标记被筛选隐藏的卡牌
-      allCards.forEach(c => {
-        c.classList.toggle('filtered-out', !visibleCards.includes(c));
-      });
-
-      if (visibleCards.length === 0) return;
-      currentIndex = 0;
-      updateCarousel(0);
-      startAutoPlay();
-    }
-
     function updateCarousel(index) {
-      const total = visibleCards.length;
+      const total = allCards.length;
       if (total === 0) return;
 
       const prevIndex = currentIndex;
@@ -613,7 +700,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // Phase 1：标记横跨卡片，禁用过渡，强制布局刷新
       const crossingCards = [];
 
-      visibleCards.forEach((card, i) => {
+      allCards.forEach((card, i) => {
         const offset = i - currentIndex;
         const prevOffset = i - prevIndex;
 
@@ -636,19 +723,29 @@ document.addEventListener('DOMContentLoaded', () => {
         STATES.forEach(s => card.classList.remove(s));
       });
 
-      visibleCards.forEach((card, i) => {
+      allCards.forEach((card, i) => {
         const offset = i - currentIndex;
 
         if (offset === 0) {
           card.classList.add('active');
+          card.tabIndex = 0;
+          card.setAttribute('aria-hidden', 'false');
         } else if (offset === -1 || offset === total - 1) {
           card.classList.add('prev');
+          card.tabIndex = -1;
+          card.setAttribute('aria-hidden', 'true');
         } else if (offset === 1 || offset === -(total - 1)) {
           card.classList.add('next');
+          card.tabIndex = -1;
+          card.setAttribute('aria-hidden', 'true');
         } else if (offset < 0) {
           card.classList.add('hidden-left');
+          card.tabIndex = -1;
+          card.setAttribute('aria-hidden', 'true');
         } else {
           card.classList.add('hidden-right');
+          card.tabIndex = -1;
+          card.setAttribute('aria-hidden', 'true');
         }
       });
 
@@ -753,19 +850,22 @@ document.addEventListener('DOMContentLoaded', () => {
           el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       } else if (target === 'url') {
-        // 外部 / 内部链接
-        window.open(href, href.startsWith('http') ? '_blank' : '_self');
+        const destination = new URL(href, window.location.href);
+        if (destination.protocol !== 'http:' && destination.protocol !== 'https:' && destination.protocol !== 'file:') return;
+        if (destination.origin === window.location.origin || destination.protocol === 'file:') {
+          window.location.assign(destination.href);
+        } else {
+          window.open(destination.href, '_blank', 'noopener,noreferrer');
+        }
       }
     });
 
-    // 筛选按钮：点击后过滤轮播卡牌
-    const carouselFilterBtns = document.querySelectorAll('.hero__carousel-filter');
-    carouselFilterBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        carouselFilterBtns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        applyFilter(btn.dataset.filter);
-      });
+    carouselStage.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const card = e.target.closest('.hero__carousel-card.active');
+      if (!card) return;
+      e.preventDefault();
+      card.click();
     });
 
     // 初始化

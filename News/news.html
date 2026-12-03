@@ -7,414 +7,720 @@
   <meta name="description" content="HaiBus 新闻资讯：行业动态、公众号与短视频内容聚合">
   <link rel="icon" href="../img/yangshi.ico" type="image/x-icon">
   <title>新闻资讯 | Haibus</title>
-  <link rel="stylesheet" href="../css/style.css?v=3">
+  <link rel="stylesheet" href="../css/style.css?v=9">
   <!-- Font Awesome 图标库 -->
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
   <style>
-    /* ================================================================
-       新闻资讯页 - 局部样式
-       复用全局 CSS 变量，确保与首页配色、字体、间距一致
-       ================================================================ */
+        :root {
+            --primary-1: #0a4b4a;
+            --primary-2: #1c7a6e;
+            --primary-3: #2fa89a;
+            --accent-1: #e8b84b;
+            --accent-2: #d4943a;
+            --soft-bg: #f8f7f3;
+            --card-glass: rgba(255, 255, 255, 0.72);
+            --text-dark: #1d2b2a;
+            --text-mid: #3a4e4c;
+            --shadow-sm: 0 8px 20px rgba(0, 40, 35, 0.06);
+            --shadow-hover: 0 16px 40px rgba(0, 70, 60, 0.14);
+            --radius-card: 24px;
+            --radius-pill: 50px;
+        }
 
-    /* 页面主体：为固定导航栏预留高度，统一上下留白 */
-    .news-main {
-      min-height: 100vh;
-      padding: calc(var(--header-height) + 3rem) 0 4rem;
-      background: var(--bg-section);
-    }
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background-color: var(--soft-bg);
+            color: var(--text-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
 
-    .news-container {
-      max-width: var(--container-max);
-      margin: 0 auto;
-      padding: 0 2rem;
-    }
+        /* 通用容器 */
+        .container {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
 
-    .news-main .section__subtitle {
-      margin-bottom: 2.5rem;
-    }
+        /* 面包屑 */
+        .breadcrumb {
+            font-size: 0.8rem;
+            color: #6b7e7b;
+            padding: 16px 0 8px;
+            letter-spacing: 0.3px;
+        }
+        .breadcrumb span {
+            color: var(--primary-2);
+            font-weight: 500;
+        }
 
-    /* 多行省略通用类 */
-    .line-clamp-1 {
-      display: -webkit-box;
-      -webkit-line-clamp: 1;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
+        /* ========== 品牌与搜索 ========== */
+        /* ========== Hero ========== */
+        .hero {
+            background: linear-gradient(135deg, #0b3d3a 0%, #1c6b60 45%, #0e2f2d 100%);
+            color: #fff;
+            padding: 70px 0 60px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            right: -10%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(232, 184, 75, 0.12) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin-bottom: 20px;
+            line-height: 1.2;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        .hero .desc {
+            max-width: 780px;
+            margin: 0 auto 18px;
+            font-size: 1.05rem;
+            color: rgba(255, 255, 255, 0.85);
+            line-height: 1.7;
+        }
+        .hero-search {
+            max-width: 640px;
+            margin: 32px auto 24px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-pill);
+            display: flex;
+            align-items: center;
+            padding: 6px 6px 6px 28px;
+            box-shadow: 0 20px 40px rgba(0, 20, 15, 0.3);
+        }
+        .hero-search input {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 1rem;
+            padding: 10px 0;
+            color: var(--text-dark);
+        }
+        .hero-search button {
+            background: var(--accent-1);
+            color: #1d2b2a;
+            font-weight: 700;
+            border: none;
+            border-radius: var(--radius-pill);
+            padding: 12px 32px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+        .hero-search button:hover {
+            background: #f0c45a;
+            transform: scale(1.02);
+        }
+        .hero-tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px 14px;
+            margin: 24px 0 36px;
+        }
+        .hero-tags span {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 6px 20px;
+            border-radius: var(--radius-pill);
+            font-size: 0.85rem;
+            color: #fff;
+            cursor: default;
+            transition: 0.2s;
+            backdrop-filter: blur(4px);
+        }
+        .hero-tags span:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+        .hero-btns {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .btn-primary {
+            background: #fff;
+            color: var(--primary-1);
+            padding: 12px 34px;
+            border-radius: var(--radius-pill);
+            font-weight: 600;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.2);
+            transition: 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 36px rgba(0,0,0,0.3);
+        }
+        .btn-outline {
+            background: transparent;
+            color: #fff;
+            padding: 12px 34px;
+            border-radius: var(--radius-pill);
+            font-weight: 600;
+            border: 1.5px solid rgba(255,255,255,0.6);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            text-decoration: none;
+        }
+        .btn-outline:hover {
+            background: rgba(255,255,255,0.12);
+            border-color: #fff;
+        }
 
-    .line-clamp-2 {
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
+        /* ========== 频道导航（二级） ========== */
+        .channel-nav {
+            background: #fff;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+        }
+        .channel-scroll {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            white-space: nowrap;
+            padding-bottom: 4px;
+            scrollbar-width: thin;
+            -webkit-overflow-scrolling: touch;
+        }
+        .channel-scroll::-webkit-scrollbar {
+            height: 3px;
+        }
+        .channel-scroll::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 10px;
+        }
+        .channel-item {
+            background: #f0f5f4;
+            color: var(--text-mid);
+            padding: 8px 22px;
+            border-radius: var(--radius-pill);
+            font-size: 0.88rem;
+            font-weight: 500;
+            transition: 0.2s;
+            cursor: default;
+            border: 1px solid transparent;
+        }
+        .channel-item:hover {
+            background: #e2edeb;
+            border-color: var(--primary-3);
+        }
 
-    /* ---------- 分类 Tab 导航 ---------- */
-    .tab-nav {
-      position: relative;
-      display: flex;
-      gap: 0.5rem;
-      border-bottom: 1px solid var(--border-color);
-      margin-bottom: 2rem;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
+        /* ========== 模块通用 ========== */
+        .section {
+            padding: 56px 0;
+        }
+        .content-layout {
+            --sidebar-width: 252px;
+            display: grid;
+            grid-template-columns: minmax(180px, var(--sidebar-width)) 8px minmax(0, 1fr);
+            align-items: start;
+            gap: 12px;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 28px 24px 0;
+        }
+        .section-sidebar {
+            position: sticky;
+            top: 92px;
+            max-height: calc(100vh - 112px);
+            overflow-y: auto;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(47, 168, 154, 0.16);
+            border-radius: 18px;
+            box-shadow: var(--shadow-sm);
+            scrollbar-width: thin;
+        }
+        .section-sidebar__top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .section-sidebar__title {
+            color: var(--primary-1);
+            font-size: 0.88rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .section-sidebar__group-toggle {
+            display: flex;
+            align-items: center;
+            color: var(--primary-1);
+            background: none;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .section-sidebar__group-toggle:hover {
+            background: #eaf5f2;
+        }
+        .section-sidebar__group {
+            position: relative;
+            margin-top: 5px;
+        }
+        .section-sidebar__group-toggle {
+            position: relative;
+            width: 100%;
+            min-height: 42px;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            text-align: left;
+            font-size: 0.88rem;
+            font-weight: 500;
+        }
+        .section-sidebar__group-toggle[aria-expanded="true"] {
+            color: var(--primary-2);
+            background: #eef7f5;
+        }
+        .section-sidebar__group[data-active="true"] > .section-sidebar__group-toggle {
+            color: var(--primary-1);
+            font-weight: 700;
+        }
+        .section-sidebar__group[data-active="true"] > .section-sidebar__group-toggle::before {
+            position: absolute;
+            top: 10px;
+            left: 0;
+            width: 3px;
+            height: 22px;
+            border-radius: 3px;
+            background: var(--primary-3);
+            content: "";
+        }
+        .section-sidebar__group-toggle .sidebar-number {
+            color: #76938d;
+            font-size: 0.72rem;
+            font-variant-numeric: tabular-nums;
+        }
+        .section-sidebar__group-toggle .sidebar-icon {
+            width: 18px;
+            text-align: center;
+        }
+        .section-sidebar__group-toggle .sidebar-chevron {
+            margin-left: auto;
+            transition: transform 0.2s ease;
+        }
+        .section-sidebar__group-toggle[aria-expanded="true"] .sidebar-chevron {
+            transform: rotate(180deg);
+        }
+        .section-sidebar__links {
+            display: grid;
+            gap: 3px;
+            margin: 2px 0 8px 17px;
+            padding: 4px 0 4px 12px;
+            border-left: 1px solid #d5e6e1;
+        }
+        .section-sidebar__links[hidden] {
+            display: none;
+        }
+        .section-sidebar__link {
+            position: relative;
+            display: block;
+            padding: 7px 9px;
+            border-radius: 8px;
+            color: #5b706c;
+            font-size: 0.78rem;
+            line-height: 1.45;
+            text-decoration: none;
+        }
+        .section-sidebar__link:hover {
+            color: var(--primary-1);
+            background: #f1f8f6;
+        }
+        .section-sidebar__link[aria-current="location"] {
+            color: var(--primary-1);
+            background: #e7f3f0;
+            font-weight: 700;
+        }
+        .section-sidebar__link[aria-current="location"]::before {
+            position: absolute;
+            top: 7px;
+            bottom: 7px;
+            left: -13px;
+            width: 3px;
+            border-radius: 3px;
+            background: var(--primary-3);
+            content: "";
+        }
+        .sidebar-resizer {
+            position: sticky;
+            top: 120px;
+            height: 180px;
+            margin-top: 40px;
+            border-radius: 8px;
+            background: linear-gradient(90deg, transparent 3px, #c8ddd7 3px, #c8ddd7 5px, transparent 5px);
+            cursor: col-resize;
+            touch-action: none;
+        }
+        .sidebar-resizer:hover,
+        .sidebar-resizer:focus-visible,
+        .sidebar-resizer[aria-valuenow]:active {
+            background: linear-gradient(90deg, transparent 2px, var(--primary-3) 2px, var(--primary-3) 6px, transparent 6px);
+            outline: none;
+        }
+        .section-content > .section:first-child {
+            padding-top: 0;
+        }
+        .section-content .section {
+            scroll-margin-top: 96px;
+        }
+        .section-header {
+            margin-bottom: 36px;
+        }
+        .section-header h2 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--primary-1);
+            letter-spacing: -0.5px;
+        }
+        .section-header .sub {
+            color: #5a6e6b;
+            font-size: 0.95rem;
+            margin-top: 4px;
+        }
 
-    .tab-nav::-webkit-scrollbar {
-      display: none;
-    }
+        /* 卡片通用悬停 */
+        .hover-card {
+            transition: transform 0.25s ease, box-shadow 0.3s ease;
+        }
+        .hover-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-hover);
+        }
 
-    .tab-item {
-      appearance: none;
-      -webkit-appearance: none;
-      background: none;
-      border: 0;
-      font-family: inherit;
-      font-size: 1rem;
-      color: var(--text-secondary);
-      padding: 0.85rem 1.5rem;
-      cursor: pointer;
-      user-select: none;
-      white-space: nowrap;
-      transition: color var(--transition);
-    }
+        /* ========== 核心功能 ========== */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+        .feature-card {
+            padding: 28px 24px;
+            border-radius: var(--radius-card);
+            background: var(--card-glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+        .feature-card:nth-child(2) {
+            background: linear-gradient(145deg, #ffffff, #eef7f5);
+        }
+        .feature-card:nth-child(4) {
+            background: #ffffff;
+        }
+        .feature-card:nth-child(5) {
+            background: linear-gradient(160deg, #f6fcfb, #dff0ec);
+        }
+        .feature-card .emoji {
+            font-size: 2rem;
+            margin-bottom: 12px;
+        }
+        .feature-card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary-1);
+            margin-bottom: 8px;
+        }
+        .feature-card p {
+            font-size: 0.92rem;
+            color: var(--text-mid);
+            line-height: 1.65;
+        }
 
-    .tab-item:hover {
-      color: var(--text-primary);
-    }
+        /* ========== 精选内容（播放器卡片） ========== */
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 22px;
+        }
+        .video-card {
+            border-radius: 20px;
+            background: #fff;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(0,0,0,0.02);
+            display: flex;
+            flex-direction: column;
+        }
+        .video-cover {
+            height: 150px;
+            background: linear-gradient(135deg, #1e5e55, #2fa89a);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+        }
+        .video-cover .play-icon {
+            font-size: 2.2rem;
+            opacity: 0.9;
+            background: rgba(0,0,0,0.25);
+            border-radius: 50%;
+            width: 52px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(6px);
+        }
+        .video-duration {
+            position: absolute;
+            bottom: 10px;
+            right: 12px;
+            background: rgba(0,0,0,0.6);
+            color: #fff;
+            padding: 2px 10px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            backdrop-filter: blur(4px);
+        }
+        .video-rating {
+            position: absolute;
+            top: 10px;
+            left: 12px;
+            background: var(--accent-1);
+            color: #1d2b2a;
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+        }
+        .video-info {
+            padding: 16px 16px 18px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .video-info h4 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--primary-1);
+            margin-bottom: 6px;
+        }
+        .video-info .plot {
+            font-size: 0.82rem;
+            color: #5f7370;
+            line-height: 1.55;
+            margin-bottom: 12px;
+            flex: 1;
+        }
+        .video-tag {
+            display: inline-block;
+            background: #e4f2ef;
+            color: var(--primary-2);
+            font-size: 0.68rem;
+            padding: 3px 12px;
+            border-radius: 40px;
+            font-weight: 500;
+            margin-bottom: 14px;
+            align-self: flex-start;
+        }
+        /* ========== 用户评论（垂直跑马灯） ========== */
+        .review-marquee {
+            height: 400px;
+            overflow-y: auto;
+            padding-right: 8px;
+            scrollbar-width: thin;
+            scroll-behavior: smooth;
+        }
+        .review-marquee::-webkit-scrollbar {
+            width: 4px;
+        }
+        .review-marquee::-webkit-scrollbar-thumb {
+            background: #b8cfcb;
+            border-radius: 10px;
+        }
+        .review-item {
+            display: flex;
+            gap: 14px;
+            padding: 16px 18px;
+            background: #fff;
+            border-radius: 18px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+            align-items: flex-start;
+        }
+        .review-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #d4e8e4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--primary-1);
+            flex-shrink: 0;
+            font-size: 1rem;
+        }
+        .review-body {
+            flex: 1;
+        }
+        .review-head {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+        .review-name {
+            font-weight: 600;
+            color: var(--primary-1);
+            font-size: 0.9rem;
+        }
+        .review-time {
+            font-size: 0.7rem;
+            color: #8a9e9a;
+        }
+        .review-stars {
+            color: var(--accent-1);
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+        }
+        .review-text {
+            font-size: 0.85rem;
+            color: #4d615e;
+            line-height: 1.6;
+        }
 
-    .tab-item.active {
-      color: var(--color-primary);
-      font-weight: 600;
-    }
+        /* ========== 页脚 ========== */
+        .footer {
+            background: #0d2b28;
+            color: rgba(255,255,255,0.7);
+            padding: 52px 0 32px;
+            margin-top: 20px;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        .footer h5 {
+            color: #fff;
+            font-weight: 600;
+            margin-bottom: 16px;
+            font-size: 0.95rem;
+        }
+        .footer a {
+            color: rgba(255,255,255,0.6);
+            text-decoration: none;
+            font-size: 0.85rem;
+            display: block;
+            margin-bottom: 8px;
+            transition: 0.2s;
+        }
+        .footer a:hover {
+            color: var(--accent-1);
+        }
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,0.08);
+            padding-top: 24px;
+            font-size: 0.8rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .footer-logo {
+            font-weight: 700;
+            color: #fff;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
 
-    /* 底部滑动下划线 */
-    .tab-indicator {
-      position: absolute;
-      bottom: -1px;
-      left: 0;
-      width: 0;
-      height: 2px;
-      background-color: var(--color-primary);
-      border-radius: 1px;
-      transition: all var(--transition);
-    }
-
-    /* ---------- 内容面板 ---------- */
-    .tab-content {
-      position: relative;
-    }
-
-    .panel {
-      display: none;
-      animation: fadeInUp 0.3s ease;
-    }
-
-    .panel.active {
-      display: block;
-    }
-
-    @keyframes fadeInUp {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    /* ---------- 新闻列表 ---------- */
-    .news-list {
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
-    }
-
-    .news-item {
-      display: flex;
-      gap: 1.25rem;
-      padding: 1.25rem;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      transition: box-shadow var(--transition), transform var(--transition);
-    }
-
-    .news-item:hover {
-      box-shadow: var(--shadow-md);
-      transform: translateY(-2px);
-    }
-
-    .news-cover {
-      width: 220px;
-      flex-shrink: 0;
-      aspect-ratio: 16 / 9;
-      border-radius: 12px;
-      overflow: hidden;
-      background-color: var(--bg-section);
-    }
-
-    .news-cover img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .news-content {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-width: 0;
-    }
-
-    .news-title {
-      font-size: 1.125rem;
-      font-weight: 600;
-      color: var(--text-primary);
-      line-height: 1.5;
-      margin-bottom: 0.5rem;
-    }
-
-    .news-desc {
-      font-size: 0.9rem;
-      color: var(--text-secondary);
-      line-height: 1.7;
-    }
-
-    .news-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1rem;
-      margin-top: 0.75rem;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-
-    /* ---------- 公众号 ---------- */
-    .official-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.5rem;
-    }
-
-    .official-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      padding: 1.5rem;
-      box-shadow: var(--shadow-sm);
-      transition: box-shadow var(--transition), transform var(--transition);
-    }
-
-    .official-card:hover {
-      box-shadow: var(--shadow-md);
-      transform: translateY(-2px);
-    }
-
-    .official-header {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .official-avatar {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      overflow: hidden;
-      flex-shrink: 0;
-      background-color: var(--bg-section);
-    }
-
-    .official-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .official-name {
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .official-desc {
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-      line-height: 1.7;
-      margin-bottom: 0.75rem;
-    }
-
-    .official-latest {
-      font-size: 0.85rem;
-      color: var(--text-primary);
-      margin-bottom: 1rem;
-    }
-
-    .follow-btn {
-      width: 100%;
-      padding: 0.6rem 0;
-      background-color: var(--color-primary);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 0.875rem;
-      transition: background-color var(--transition);
-    }
-
-    .follow-btn:hover {
-      background-color: var(--color-primary-dark);
-    }
-
-    /* ---------- 短视频 ---------- */
-    .video-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 1.5rem;
-    }
-
-    .video-card {
-      cursor: pointer;
-    }
-
-    .video-cover-wrap {
-      position: relative;
-      aspect-ratio: 16 / 9;
-      border-radius: 12px;
-      overflow: hidden;
-      margin-bottom: 0.6rem;
-      background-color: var(--bg-section);
-    }
-
-    .video-cover {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform var(--transition);
-    }
-
-    .video-card:hover .video-cover {
-      transform: scale(1.05);
-    }
-
-    .video-duration {
-      position: absolute;
-      bottom: 8px;
-      left: 8px;
-      padding: 2px 6px;
-      background-color: rgba(0, 0, 0, 0.6);
-      color: #fff;
-      font-size: 0.75rem;
-      border-radius: 4px;
-    }
-
-    .video-title {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--text-primary);
-      margin-bottom: 0.35rem;
-    }
-
-    .video-info {
-      display: flex;
-      justify-content: space-between;
-      gap: 0.5rem;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-
-    /* ---------- 响应式适配 ---------- */
-    @media (max-width: 1024px) {
-      .official-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .video-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    @media (max-width: 768px) {
-      .news-main {
-        padding: calc(var(--header-height) + 2rem) 0 3rem;
-      }
-
-      .news-container {
-        padding: 0 1.25rem;
-      }
-
-      .tab-item {
-        padding: 0.75rem 1.1rem;
-        font-size: 0.95rem;
-      }
-
-      /* 新闻条目改为上下布局 */
-      .news-item {
-        flex-direction: column;
-        gap: 1rem;
-        padding: 1rem;
-      }
-
-      .news-cover {
-        width: 100%;
-      }
-
-      .news-title {
-        font-size: 1rem;
-      }
-    }
-
-    @media (max-width: 480px) {
-      .official-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .video-grid {
-        gap: 1rem;
-      }
-
-      .tab-item {
-        padding: 0.7rem 0.9rem;
-        font-size: 0.875rem;
-      }
-    }
-  </style>
+        /* 响应式 */
+        @media (max-width: 1024px) {
+            .grid-4 { grid-template-columns: repeat(2, 1fr); }
+            .grid-3 { grid-template-columns: repeat(2, 1fr); }
+            .hero h1 { font-size: 2.2rem; }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+            .content-layout {
+                --sidebar-width: 220px;
+                grid-template-columns: minmax(180px, var(--sidebar-width)) 8px minmax(0, 1fr);
+                gap: 8px;
+                padding-right: 18px;
+                padding-left: 18px;
+            }
+        }
+        @media (max-width: 768px) {
+            .grid-4, .grid-3 { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 1.8rem; }
+            .hero-search { flex-direction: column; background: transparent; padding: 0; gap: 12px; }
+            .hero-search input { background: rgba(255,255,255,0.92); border-radius: 40px; padding: 14px 24px; width: 100%; }
+            .hero-search button { width: 100%; border-radius: 40px; padding: 14px; }
+            .content-layout {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 14px;
+                padding: 18px 16px 0;
+            }
+            .sidebar-resizer {
+                display: none;
+            }
+            .section-sidebar {
+                top: 8px;
+                z-index: 20;
+                max-height: 46vh;
+            }
+        }
+        @media (max-width: 480px) {
+            .container { padding: 0 16px; }
+            .hero { padding: 40px 0; }
+            .hero h1 { font-size: 1.5rem; }
+            .section { padding: 36px 0; }
+        }
+    </style>
 </head>
-
 <body>
+
   <!-- ==================== 导航栏 ==================== -->
   <header class="header" id="header">
     <nav class="nav container">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <!-- 商标图片 -->
-        <img src="../img/yangshi.ico" alt="商标" style="height:36px;">
-        <a href="../index.html#home" class="nav__logo">Hai<span>.</span>Bus</a>
+      <div class="logo-area">
+        <img src="../img/yangshi.ico" alt="" width="36" height="36">
+        <a href="../index.html#home" class="logo-text" aria-label="HaiBus 首页">Hai<span>.</span>Bus<small>海不深</small></a>
       </div>
 
+ 
       <ul class="nav__menu" id="nav-menu">
-        <li><a href="../index.html#home" class="nav__link">首页</a></li>
+        <li><a href="../index.html#home" class="nav__link active">首页</a></li>
         <li><a href="../index.html#about" class="nav__link">关于我们</a></li>
         <li class="nav__dropdown-wrapper">
-          <a href="../index.html#services" class="nav__link nav__link--dropdown">业务领域</a>
+          <a href="../index.html#services" class="nav__link nav__link--dropdown">业务领域 </a>
         </li>
         <li><a href="../index.html#contact" class="nav__link">联系我们</a></li>
         <li class="nav__dropdown-wrapper" id="nav-dropdown-wrapper">
-          <a href="news.html" class="nav__link nav__link--dropdown nav__link--news" id="nav-news-link" target="_blank" rel="noopener noreferrer">新闻资讯
-            <i class="fas fa-chevron-down nav__dropdown-arrow" aria-hidden="true"></i>
-          </a>
+          <a href="./news.html" class="nav__link nav__link--dropdown nav__link--news" id="nav-news-link" target="_blank" rel="noopener noreferrer">新闻资讯</a>
           <div class="collapse-inner">
             <ul class="nav__dropdown" id="nav-dropdown">
               <li class="nav__submenu-wrapper">
-                <a href="#news-panel" class="nav__dropdown-link nav__dropdown-link--sub">
-                  团队展示 <i class="fas fa-chevron-right nav__submenu-arrow" aria-hidden="true"></i>
-                </a>
+                <a href="../index.html#about" class="nav__dropdown-link nav__dropdown-link--sub">团队展示</a>
                 <div class="collapse-inner">
                   <ul class="nav__submenu">
                     <li><a href="https://mp.weixin.qq.com/s/8FgGAmS8zmmex2mU1gCcbw" class="nav__dropdown-link">作品开源</a></li>
@@ -422,356 +728,516 @@
                   </ul>
                 </div>
               </li>
-              <li><a href="#official-panel" class="nav__dropdown-link" data-portfolio-filter="ui">最新动态</a></li>
+              <li><a href="#videoGrid" class="nav__dropdown-link">精选内容</a></li>
             </ul>
           </div>
         </li>
         <li class="nav__dropdown-wrapper">
-          <a href="#" class="nav__link nav__link--dropdown">
-            资源中心 <i class="fas fa-chevron-down nav__dropdown-arrow" aria-hidden="true"></i>
-          </a>
+          <a href="#" class="nav__link nav__link--dropdown">资源中心</a>
           <div class="collapse-inner">
             <ul class="nav__dropdown">
-              <li><a href="https://github.com/long1049329211/KeymouseGo" class="nav__dropdown-link" target="_blank"><i class="fab fa-github" aria-hidden="true"></i> 作品仓库</a></li>
-              <li><a href="#" class="nav__dropdown-link" id="nav-resume-download"><i class="fas fa-envelope" aria-hidden="true"></i> 简历下载</a></li>
+              <li><a href="https://github.com/long1049329211/KeymouseGo" class="nav__dropdown-link" target="_blank" rel="noopener noreferrer"><i class="fab fa-github" aria-hidden="true"></i> 作品仓库</a></li>
+              <li><a href="https://pan.baidu.com/s/1lZLtCSo5SQx34tonhAD1AQ" class="nav__dropdown-link" id="nav-resume-download" target="_blank" rel="noopener noreferrer"><i class="fas fa-envelope" aria-hidden="true"></i> 简历下载（提取码请联系管理员）</a></li>
               <li><a href="../img/ncai.txt" class="nav__dropdown-link"><i class="fas fa-ellipsis-h" aria-hidden="true"></i> 其他</a></li>
             </ul>
           </div>
         </li>
       </ul>
-
       <div class="nav__backdrop" id="nav-backdrop"></div>
       <div class="nav__actions">
+
+        <form class="nav-search site-search" role="search">
+          <input type="search" placeholder="搜索..." aria-label="搜索当前页面">
+          <button type="submit" aria-label="搜索当前页面" aria-expanded="false">🔍</button>
+          <span class="search-status sr-only" aria-live="polite"></span>
+        </form>
+        <button class="nav__theme" id="theme-toggle" type="button" aria-label="切换到深色模式">
+          <i class="fas fa-moon" aria-hidden="true"></i>
+        </button>
         <div class="nav__login" id="nav-login" title="登录 / 注册">
           <i class="fas fa-user-circle"></i>
         </div>
-        <div class="nav__toggle" id="nav-toggle">
-          <i class="fas fa-bars"></i>
-        </div>
-        <div class="nav__theme" id="theme-toggle">
-          <i class="fas fa-moon"></i>
-        </div>
+        <button class="nav__toggle" id="nav-toggle" type="button" aria-label="打开导航菜单" aria-controls="nav-menu" aria-expanded="false">
+          <i class="fas fa-bars" aria-hidden="true"></i>
+        </button>
       </div>
     </nav>
   </header>
 
-  <main class="news-main">
-    <div class="news-container">
-      <h1 class="section__title">新闻资讯</h1>
-      <span class="section__subtitle">News &amp; Insights</span>
 
-      <!-- 分类 Tab 导航 -->
-      <nav class="tab-nav" role="tablist" aria-label="资讯分类">
-        <button class="tab-item active" id="tab-news" type="button" role="tab" aria-selected="true" aria-controls="news-panel" data-panel="news">新闻</button>
-        <button class="tab-item" id="tab-official" type="button" role="tab" aria-selected="false" aria-controls="official-panel" data-panel="official">公众号</button>
-        <button class="tab-item" id="tab-video" type="button" role="tab" aria-selected="false" aria-controls="video-panel" data-panel="video">短视频</button>
-        <span class="tab-indicator" aria-hidden="true"></span>
-      </nav>
+<!-- Hero -->
+<section class="hero">
+    <div class="container">
+        <div class="breadcrumb" style="color:rgba(255,255,255,0.6);">首页 &gt; <span style="color:#fff;">HaiBus · 边缘信息</span></div>
+        <h1>HaiBus · 边缘信息</h1>
+        <p class="desc">我们相信视觉创意不该被预算和门槛拦住。每一段视频都来自真实生活，免费开放给每一个讲故事的人。</p>
+        <p class="desc">没有算法堆砌的冰冷素材，只有创作者用镜头捕捉的温度。从个人项目到商业表达，你都能在这里找到恰到好处的那一帧。</p>
+        <form class="hero-search site-search" role="search">
+            <input type="search" placeholder="搜索本页内容..." aria-label="搜索当前页面内容">
+            <button type="submit">搜索</button>
+            <span class="search-status sr-only" aria-live="polite"></span>
+        </form>
+        <div class="hero-tags">
+            <span># 自然光人像</span>
+            <span># 城市街拍</span>
+            <span># 办公空间</span>
+            <span># 旅行纪实</span>
+            <span># 美食特写</span>
+            <span># 抽象纹理</span>
+            <span># 慢动作视频</span>
+            <span># 航拍视角</span>
+        </div>
+        <div class="hero-btns">
+            <a href="../haibus_picture.html" class="btn-primary">浏览作品图集</a>
+            <a href="mailto:1049329211@qq.com?subject=%E5%86%85%E5%AE%B9%E8%B4%A1%E7%8C%AE%E5%92%A8%E8%AF%A2" class="btn-outline">成为贡献者</a>
+        </div>
+    </div>
+</section>
 
-      <!-- 内容面板 -->
-      <div class="tab-content">
-        <!-- 新闻面板 -->
-        <section class="panel active" id="news-panel" role="tabpanel" aria-labelledby="tab-news">
-          <div class="news-list">
-            <article class="news-item">
-              <figure class="news-cover">
-                <img src="https://picsum.photos/id/1015/400/225" alt="人工智能科技行业报告封面">
-              </figure>
-              <div class="news-content">
-                <div>
-                  <h2 class="news-title line-clamp-2">2024年度科技行业发展报告发布：人工智能成为核心增长引擎</h2>
-                  <p class="news-desc line-clamp-2">报告显示，全球人工智能市场规模同比增长超35%，大模型技术落地速度加快，在制造业、医疗、金融等多个领域实现规模化应用。</p>
-                </div>
-                <div class="news-meta">
-                  <span>科技日报</span>
-                  <time>2小时前</time>
-                  <span>12.5万阅读</span>
-                </div>
-              </div>
-            </article>
+<!-- 频道导航（二级分类） -->
+<div class="channel-nav">
+    <div class="container">
+        <div class="channel-scroll">
+            <span class="channel-item">精选集</span>
+            <span class="channel-item">编辑推荐</span>
+            <span class="channel-item">最新上传</span>
+            <span class="channel-item">热门下载</span>
+            <span class="channel-item">创作者挑战</span>
+            <span class="channel-item">商业场景</span>
+            <span class="channel-item">生活方式</span>
+            <span class="channel-item">自然与环境</span>
+            <span class="channel-item">科技与未来</span>
+            <span class="channel-item">人物肖像</span>
+        </div>
+    </div>
+</div>
 
-            <article class="news-item">
-              <figure class="news-cover">
-                <img src="https://picsum.photos/id/1019/400/225" alt="新能源汽车消费政策配图">
-              </figure>
-              <div class="news-content">
-                <div>
-                  <h2 class="news-title line-clamp-2">全国多地出台促消费新政：新能源汽车、智能家居成重点补贴领域</h2>
-                  <p class="news-desc line-clamp-2">为提振消费市场活力，多省市陆续发布新一轮消费补贴政策，覆盖汽车、家电、餐饮等多个品类，预计将带动千亿级消费增长。</p>
-                </div>
-                <div class="news-meta">
-                  <span>经济观察报</span>
-                  <time>4小时前</time>
-                  <span>8.3万阅读</span>
-                </div>
-              </div>
-            </article>
+<div class="content-layout" id="content-layout">
+    <aside class="section-sidebar" aria-label="页面内容导航">
+        <div class="section-sidebar__top">
+            <span class="section-sidebar__title">页面导航</span>
+        </div>
+        <nav id="section-sidebar-groups" aria-label="新闻页面章节">
+            <div class="section-sidebar__group" data-sidebar-group data-section-target="core-features">
+                <a class="section-sidebar__group-toggle" href="#core-features" aria-expanded="false" aria-controls="sidebar-panel-core">
+                    <i class="fas fa-layer-group sidebar-icon" aria-hidden="true"></i>
+                    <span class="sidebar-number">01</span>
+                    <span class="sidebar-label">核心功能</span>
+                    <i class="fas fa-chevron-down sidebar-chevron" aria-hidden="true"></i>
+                </a>
+                <div class="section-sidebar__links" id="sidebar-panel-core" hidden data-sidebar-source=".feature-card h3"></div>
+            </div>
+            <div class="section-sidebar__group" data-sidebar-group data-section-target="featured-content">
+                <a class="section-sidebar__group-toggle" href="#featured-content" aria-expanded="false" aria-controls="sidebar-panel-featured">
+                    <i class="fas fa-film sidebar-icon" aria-hidden="true"></i>
+                    <span class="sidebar-number">02</span>
+                    <span class="sidebar-label">精选内容</span>
+                    <i class="fas fa-chevron-down sidebar-chevron" aria-hidden="true"></i>
+                </a>
+                <div class="section-sidebar__links" id="sidebar-panel-featured" hidden data-sidebar-source=".video-info h4"></div>
+            </div>
+            <div class="section-sidebar__group" data-sidebar-group data-section-target="user-reviews">
+                <a class="section-sidebar__group-toggle" href="#user-reviews" aria-expanded="false" aria-controls="sidebar-panel-reviews">
+                    <i class="fas fa-comments sidebar-icon" aria-hidden="true"></i>
+                    <span class="sidebar-number">03</span>
+                    <span class="sidebar-label">用户评论</span>
+                    <i class="fas fa-chevron-down sidebar-chevron" aria-hidden="true"></i>
+                </a>
+                <div class="section-sidebar__links" id="sidebar-panel-reviews" hidden data-sidebar-source=".review-name" data-sidebar-limit="5" data-sidebar-more="查看全部评论"></div>
+            </div>
+        </nav>
+    </aside>
+    <div class="sidebar-resizer" id="sidebar-resizer" role="separator" aria-label="拖动调整侧边栏宽度" aria-orientation="vertical" aria-valuemin="180" aria-valuemax="420" aria-valuenow="252" tabindex="0"></div>
+    <div class="section-content">
 
-            <article class="news-item">
-              <figure class="news-cover">
-                <img src="https://picsum.photos/id/1039/400/225" alt="量子计算云平台配图">
-              </figure>
-              <div class="news-content">
-                <div>
-                  <h2 class="news-title line-clamp-2">国内首个量子计算云平台正式上线 面向公众开放算力服务</h2>
-                  <p class="news-desc line-clamp-2">该平台可提供100+量子比特的云端算力支持，面向科研机构、高校和企业提供量子编程、算法验证等服务，推动量子技术普惠化。</p>
-                </div>
-                <div class="news-meta">
-                  <span>新华网</span>
-                  <time>6小时前</time>
-                  <span>15.2万阅读</span>
-                </div>
-              </div>
-            </article>
+<!-- 核心功能 -->
+<section class="section" id="core-features">
+    <div class="container">
+        <div class="breadcrumb">首页 &gt; <span>核心功能</span></div>
+        <div class="section-header">
+            <h2>核心功能</h2>
+            <div class="sub">每一个功能，都为让真实影像触手可及</div>
+        </div>
+        <div class="grid-3">
+            <div class="feature-card hover-card">
+                <div class="emoji">📸</div>
+                <h3>海量真实图库</h3>
+                <p>超过数百万张由全球摄影师亲自拍摄的照片，涵盖人物、城市、自然与商业场景。每一张都经过人工审核，画质清晰、构图讲究，打开就能直接用在项目里，不用再为版权提心吊胆。</p>
+            </div>
+            <div class="feature-card hover-card">
+                <div class="emoji">🎬</div>
+                <h3>高清视频素材</h3>
+                <p>从几秒的转场片段到完整的叙事镜头，Pexels 的视频库同样全部免费。支持 4K 与 HD 下载，适合剪辑短片、做背景循环或填充演示文稿，让静态的页面动起来。</p>
+            </div>
+            <div class="feature-card hover-card">
+                <div class="emoji">🤖</div>
+                <h3>智能相似推荐</h3>
+                <p>基于图像特征与语义标签的推荐引擎，在你点开一张照片后，会自动推送色调、构图或主题相近的素材。不用反复换关键词，顺着视觉感觉一路找下去，效率高很多。</p>
+            </div>
+            <div class="feature-card hover-card">
+                <div class="emoji">🎨</div>
+                <h3>在线调色预览</h3>
+                <p>下载前就能在浏览器里快速套用几种常用色调预设，看看这张图放进你的设计稿里大概是什么感觉。省去下载—导入—试色的来回折腾，决策更快。</p>
+            </div>
+            <div class="feature-card hover-card">
+                <div class="emoji">📁</div>
+                <h3>主题合集收藏</h3>
+                <p>把喜欢的照片和视频归入自己的收藏夹，按项目或情绪分类。Pexels 也提供由编辑和社区策展的合集，比如“安静的办公角落”或“黄昏街灯”，直接拿来当灵感板用。</p>
+            </div>
+            <div class="feature-card hover-card">
+                <div class="emoji">🌍</div>
+                <h3>创作者影响力</h3>
+                <p>贡献者能看到作品的真实浏览量与下载量，知道自己拍的哪张图正在被谁用、用在哪里。没有虚无的点赞竞赛，只有作品在世界上留下的实际痕迹。</p>
+            </div>
+        </div>
+    </div>
+</section>
 
-            <article class="news-item">
-              <figure class="news-cover">
-                <img src="https://picsum.photos/id/1043/400/225" alt="中小学数字素养教育配图">
-              </figure>
-              <div class="news-content">
-                <div>
-                  <h2 class="news-title line-clamp-2">教育部发布新规：强化中小学数字素养教育 编程课程纳入必修内容</h2>
-                  <p class="news-desc line-clamp-2">新规明确要求义务教育阶段逐步普及编程与人工智能基础课程，配套建设智慧教育资源平台，提升学生数字化学习与创新能力。</p>
-                </div>
-                <div class="news-meta">
-                  <span>中国教育报</span>
-                  <time>昨天</time>
-                  <span>21.7万阅读</span>
-                </div>
-              </div>
-            </article>
-          </div>
-        </section>
+<!-- 精选内容（播放器卡片） -->
+<section class="section" id="featured-content" style="background:#fff;">
+    <div class="container">
+        <div class="breadcrumb">首页 &gt; <span>精选内容</span></div>
+        <div class="section-header">
+            <h2>精选内容 · 正在热播</h2>
+            <div class="sub">由社区编辑从近期上传中挑选的视觉片段</div>
+        </div>
+        <div class="grid-4" id="videoGrid"></div>
+    </div>
+</section>
 
-        <!-- 公众号面板 -->
-        <section class="panel" id="official-panel" role="tabpanel" aria-labelledby="tab-official">
-          <div class="official-grid">
-            <article class="official-card">
-              <div class="official-header">
-                <div class="official-avatar">
-                  <img src="https://picsum.photos/id/1005/100/100" alt="科技前沿阵地公众号头像">
-                </div>
-                <h2 class="official-name">科技前沿阵地</h2>
-              </div>
-              <p class="official-desc line-clamp-2">专注人工智能、半导体、前沿科技领域深度报道，解读行业趋势与技术突破。</p>
-              <p class="official-latest line-clamp-1">GPT-5核心技术细节首次曝光</p>
-              <button class="follow-btn" type="button">关注</button>
-            </article>
 
-            <article class="official-card">
-              <div class="official-header">
-                <div class="official-avatar">
-                  <img src="https://picsum.photos/id/1012/100/100" alt="财经观察家公众号头像">
-                </div>
-                <h2 class="official-name">财经观察家</h2>
-              </div>
-              <p class="official-desc line-clamp-2">聚焦宏观经济、资本市场、产业政策，提供专业的商业分析与投资参考。</p>
-              <p class="official-latest line-clamp-1">三季度经济数据背后的信号</p>
-              <button class="follow-btn" type="button">关注</button>
-            </article>
+<!-- 用户评论（垂直跑马灯） -->
+<section class="section" id="user-reviews" style="background:#fff;">
+    <div class="container">
+        <div class="breadcrumb">首页 &gt; <span>用户评论</span></div>
+        <div class="section-header">
+            <h2>用户评论</h2>
+            <div class="sub">来自真实使用者的声音</div>
+        </div>
+        <div class="review-marquee" id="reviewMarquee"></div>
+    </div>
+</section>
 
-            <article class="official-card">
-              <div class="official-header">
-                <div class="official-avatar">
-                  <img src="https://picsum.photos/id/1025/100/100" alt="健康生活指南公众号头像">
-                </div>
-                <h2 class="official-name">健康生活指南</h2>
-              </div>
-              <p class="official-desc line-clamp-2">分享科学养生、饮食营养、运动健身知识，助力大众养成健康生活方式。</p>
-              <p class="official-latest line-clamp-1">秋冬季节免疫力提升全攻略</p>
-              <button class="follow-btn" type="button">关注</button>
-            </article>
+    </div>
+</div>
 
-            <article class="official-card">
-              <div class="official-header">
-                <div class="official-avatar">
-                  <img src="https://picsum.photos/id/1027/100/100" alt="互联网深度评论公众号头像">
-                </div>
-                <h2 class="official-name">互联网深度评论</h2>
-              </div>
-              <p class="official-desc line-clamp-2">深度剖析互联网大厂动态、行业商业模式、产品逻辑与创业趋势。</p>
-              <p class="official-latest line-clamp-1">短视频电商的下半场战事</p>
-              <button class="follow-btn" type="button">关注</button>
-            </article>
-
-            <article class="official-card">
-              <div class="official-header">
-                <div class="official-avatar">
-                  <img src="https://picsum.photos/id/1062/100/100" alt="职场成长学院公众号头像">
-                </div>
-                <h2 class="official-name">职场成长学院</h2>
-              </div>
-              <p class="official-desc line-clamp-2">专注职业技能提升、职场沟通、管理方法与个人成长干货分享。</p>
-              <p class="official-latest line-clamp-1">高效汇报的3个黄金法则</p>
-              <button class="follow-btn" type="button">关注</button>
-            </article>
-
-            <article class="official-card">
-              <div class="official-header">
-                <div class="official-avatar">
-                  <img src="https://picsum.photos/id/1074/100/100" alt="旅行风物志公众号头像">
-                </div>
-                <h2 class="official-name">旅行风物志</h2>
-              </div>
-              <p class="official-desc line-clamp-2">发掘国内外小众旅行地，分享实用攻略、人文故事与地道美食。</p>
-              <p class="official-latest line-clamp-1">西南边陲藏着的绝美秘境</p>
-              <button class="follow-btn" type="button">关注</button>
-            </article>
-          </div>
-        </section>
-
-        <!-- 短视频面板 -->
-        <section class="panel" id="video-panel" role="tabpanel" aria-labelledby="tab-video">
-          <div class="video-grid">
-            <article class="video-card">
-              <div class="video-cover-wrap">
-                <img class="video-cover" src="https://picsum.photos/id/1080/400/225" alt="大模型工作原理视频封面">
-                <span class="video-duration">03:25</span>
-              </div>
-              <h2 class="video-title line-clamp-1">一分钟看懂大模型工作原理</h2>
-              <div class="video-info">
-                <span>科技训练营</span>
-                <span>45.2万播放</span>
-              </div>
-            </article>
-
-            <article class="video-card">
-              <div class="video-cover-wrap">
-                <img class="video-cover" src="https://picsum.photos/id/1081/400/225" alt="居家健身视频封面">
-                <span class="video-duration">05:12</span>
-              </div>
-              <h2 class="video-title line-clamp-1">居家健身：7天核心训练计划</h2>
-              <div class="video-info">
-                <span>健身教练阿凯</span>
-                <span>32.8万播放</span>
-              </div>
-            </article>
-
-            <article class="video-card">
-              <div class="video-cover-wrap">
-                <img class="video-cover" src="https://picsum.photos/id/1082/400/225" alt="重庆小面制作视频封面">
-                <span class="video-duration">02:48</span>
-              </div>
-              <h2 class="video-title line-clamp-1">街头美食：正宗重庆小面制作</h2>
-              <div class="video-info">
-                <span>寻味中国</span>
-                <span>68.1万播放</span>
-              </div>
-            </article>
-
-            <article class="video-card">
-              <div class="video-cover-wrap">
-                <img class="video-cover" src="https://picsum.photos/id/1083/400/225" alt="高效会议沟通视频封面">
-                <span class="video-duration">04:36</span>
-              </div>
-              <h2 class="video-title line-clamp-1">职场干货：高效会议沟通技巧</h2>
-              <div class="video-info">
-                <span>职场思维课</span>
-                <span>18.9万播放</span>
-              </div>
-            </article>
-
-            <article class="video-card">
-              <div class="video-cover-wrap">
-                <img class="video-cover" src="https://picsum.photos/id/1084/400/225" alt="川西高原航拍视频封面">
-                <span class="video-duration">06:02</span>
-              </div>
-              <h2 class="video-title line-clamp-1">航拍视角下的绝美川西高原</h2>
-              <div class="video-info">
-                <span>航拍中国</span>
-                <span>126.5万播放</span>
-              </div>
-            </article>
-
-            <article class="video-card">
-              <div class="video-cover-wrap">
-                <img class="video-cover" src="https://picsum.photos/id/1085/400/225" alt="相机参数讲解视频封面">
-                <span class="video-duration">03:58</span>
-              </div>
-              <h2 class="video-title line-clamp-1">新手入门：相机参数全讲解</h2>
-              <div class="video-info">
-                <span>摄影入门指南</span>
-                <span>25.3万播放</span>
-              </div>
-            </article>
-
-            <article class="video-card">
-              <div class="video-cover-wrap">
-                <img class="video-cover" src="https://picsum.photos/id/1086/400/225" alt="猫咪日常视频封面">
-                <span class="video-duration">02:15</span>
-              </div>
-              <h2 class="video-title line-clamp-1">猫咪日常：铲屎官的崩溃瞬间</h2>
-              <div class="video-info">
-                <span>萌宠日记</span>
-                <span>92.7万播放</span>
-              </div>
-            </article>
-
-            <article class="video-card">
-              <div class="video-cover-wrap">
-                <img class="video-cover" src="https://picsum.photos/id/1087/400/225" alt="秦始皇陵历史揭秘视频封面">
-                <span class="video-duration">05:40</span>
-              </div>
-              <h2 class="video-title line-clamp-1">历史揭秘：秦始皇陵未解之谜</h2>
-              <div class="video-info">
-                <span>历史探秘社</span>
-                <span>54.6万播放</span>
-              </div>
-            </article>
-          </div>
-        </section>
+ <!-- ==================== 页脚 ==================== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div class="footer__brand">
+          <a href="../index.html#home" class="footer__logo">Hai<span>.</span>Bus</a>
+          <p>用创意与技术，为明天赋能.</p>
+        </div>
+        <div class="footer__links">
+          <h4>快速导航</h4>
+          <ul>
+            <li><a href="../index.html#home">首页</a></li>
+            <li><a href="../index.html#about">关于</a></li>
+            <li><a href="../index.html#services">服务</a></li>
+            <li><a href="../haibus_picture.html">作品</a></li>
+            <li><a href="../index.html#contact">联系</a></li>
+          </ul>
+        </div>
+        <div class="footer__links">
+          <h4>技术支持</h4>
+          <ul>
+            <li><a href="../index.html#services">设计</a></li>
+            <li><a href="../index.html#services">Web 开发</a></li>
+            <li><a href="../index.html#services">雇佣</a></li>
+            <li><a href="../index.html#services">内容创作</a></li>
+          </ul>
+        </div>
+        <div class="footer__newsletter">
+          <h4>订阅动态</h4>
+          <p>提交后会生成订阅邮件草稿；网站不会保存你的邮箱。</p>
+          <form class="footer__subscribe" id="subscribe-form">
+            <input type="email" id="subscribe-email" placeholder="输入邮箱地址" required autocomplete="email" aria-label="订阅邮箱">
+            <button type="submit" aria-label="生成订阅邮件草稿"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
+          </form>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <p>&copy; Hai Bus. 给未知赋予定义.</p>
+        <div class="footer__social">
+          <a href="https://github.com/long1049329211/KeymouseGo" target="_blank" rel="noopener noreferrer" aria-label="GitHub 项目"><i class="fab fa-github" aria-hidden="true"></i></a>
+          <a href="mailto:1049329211@qq.com" aria-label="发送邮件"><i class="fas fa-envelope" aria-hidden="true"></i></a>
+          <a href="../haibus_picture.html" aria-label="作品图集"><i class="fas fa-images" aria-hidden="true"></i></a>
+        </div>
       </div>
     </div>
-  </main>
+  </footer>
 
-  <!-- 回到顶部 -->
-  <a href="#" class="back-to-top" id="back-to-top" aria-label="回到顶部">
-    <i class="fas fa-arrow-up"></i>
-  </a>
+<a href="#" class="back-to-top" id="back-to-top" data-show-after="400" aria-label="回到顶部">↑</a>
 
-  <script src="../js/main.js?v=3"></script>
-  <script>
-    /* ========== 分类 Tab 切换 ========== */
-    const tabItems = document.querySelectorAll('.tab-item');
-    const panels = document.querySelectorAll('.panel');
-    const indicator = document.querySelector('.tab-indicator');
+<div class="modal-overlay" id="login-modal">
+    <div class="modal">
+        <button class="modal__close" id="modal-close" aria-label="关闭弹窗">&times;</button>
+        <div class="modal__header">
+            <h2 class="modal__title">欢迎回来</h2>
+            <p class="modal__subtitle">登录或注册你的账户</p>
+        </div>
+        <form class="modal__form" id="login-form">
+            <div class="form__group">
+                <label class="form__label" for="login-username">用户名 / 邮箱</label>
+                <input type="text" id="login-username" class="form__input" placeholder="请输入用户名或邮箱" required>
+            </div>
+            <div class="form__group">
+                <label class="form__label" for="login-password">密码</label>
+                <div class="form__password-wrapper">
+                    <input type="password" id="login-password" class="form__input" placeholder="请输入密码" required>
+                    <i class="fas fa-eye form__password-toggle" id="password-toggle" aria-label="显示密码"></i>
+                </div>
+            </div>
+            <div class="modal__actions">
+                <button type="button" class="btn btn--primary btn--full" id="btn-login">登录</button>
+                <button type="button" class="btn btn--outline btn--full" id="btn-register">注册</button>
+            </div>
+        </form>
+    </div>
+</div>
 
-    function updateIndicator(tab) {
-      if (!tab || !indicator) return;
-      indicator.style.left = tab.offsetLeft + 'px';
-      indicator.style.width = tab.offsetWidth + 'px';
+<script src="../js/main.js?v=8"></script>
+<script>
+    // ========== 数据区 ==========
+    // 精选内容（8个播放器卡片）
+    const videoData = [
+        { cover: 'linear-gradient(135deg, #1e5e55, #2fa89a)', duration: '02:14', rating: '4.8', title: '清晨市场的第一缕光', plot: '摊主摆出蔬菜时，晨光刚好穿过棚顶的缝隙。没有摆拍，只有日常。', tag: '生活纪实' },
+        { cover: 'linear-gradient(135deg, #2a5f7a, #4a9ab0)', duration: '01:38', rating: '4.6', title: '地铁窗外的流动城市', plot: '通勤路上举起手机，窗外的高架和楼群在玻璃上叠成半透明的画。', tag: '城市节奏' },
+        { cover: 'linear-gradient(135deg, #7a4a2a, #b87a4a)', duration: '03:02', rating: '4.9', title: '空走廊里的脚步声', plot: '下午四点的办公楼，阳光把百叶窗的影子一格一格铺在地面上。', tag: '空间情绪' },
+        { cover: 'linear-gradient(135deg, #3a6e5a, #5aa88a)', duration: '01:52', rating: '4.7', title: '雨停之后的天台植物', plot: '水珠从叶尖滑落的那几秒，比任何特效都安静。', tag: '自然特写' },
+        { cover: 'linear-gradient(135deg, #4a5a7a, #6a8ab0)', duration: '02:45', rating: '4.5', title: '傍晚操场的最后一次投篮', plot: '球弹在地面上的声音，和远处收哨的教练，构成了黄昏的底噪。', tag: '日常运动' },
+        { cover: 'linear-gradient(135deg, #8a5a3a, #c88a5a)', duration: '01:18', rating: '4.8', title: '手冲咖啡的三十秒', plot: '热水注入滤杯，咖啡粉膨胀起来的那一下，时间好像慢了半拍。', tag: '治愈瞬间' },
+        { cover: 'linear-gradient(135deg, #2a6e6a, #4aa8a0)', duration: '02:30', rating: '4.4', title: '海边公路的骑行视角', plot: '镜头固定在车把上，一侧是山壁，一侧是不断后退的海平线。', tag: '旅行片段' },
+        { cover: 'linear-gradient(135deg, #5a4a6e, #8a7aa8)', duration: '01:05', rating: '4.6', title: '深夜便利店的暖光', plot: '货架之间的过道，一个店员在补货，玻璃映出街对面的路灯。', tag: '夜间叙事' }
+    ];
+
+    // 用户评论（20条）
+    const reviewData = [
+        { initial: '周', name: '周雨桐', time: '2小时前', stars: '★★★★★', text: '做小红书封面的时候翻到 Pexels，一张傍晚天台的照片直接定了整篇的调性。下载不用注册，也没有弹窗，体验太干净了。' },
+        { initial: '李', name: '李铭', time: '4小时前', stars: '★★★★☆', text: '视频素材的质量比我预期好。很多片段构图留了白，剪进自己的素材里不打架。就是有些热门片段下载次数多了，希望多推一些新的。' },
+        { initial: '王', name: '王思远', time: '7小时前', stars: '★★★★★', text: '给客户做提案的时候用了 Pexels 的办公场景图，客户问我在哪买的。我说免费的，他不信。翻到许可页面给他看才服。' },
+        { initial: '张', name: '张一凡', time: '9小时前', stars: '★★★★☆', text: '摄影爱好者，上传了半年。最大的变化是开始有意识地想构图和光线，因为知道会被人看到。下载量涨的时候确实有成就感。' },
+        { initial: '刘', name: '刘小禾', time: '12小时前', stars: '★★★★★', text: '自媒体写城市观察类文章，最怕配图太“素材库”。Pexels 的街头照片有很多是真的在路上抓的，有那种不完美的真实感。' },
+        { initial: '陈', name: '陈默', time: '15小时前', stars: '★★★★☆', text: '4K 视频下载速度可以，文件也不小。建议加一个“已下载过”的标记，有时候同一个片段翻到两次，记不清下没下过。' },
+        { initial: '杨', name: '杨知予', time: '18小时前', stars: '★★★★★', text: '学生党做作业，预算为零。Pexels 救了我一个学期的排版课。老师说我的配图有“呼吸感”，其实我只是选得比较认真。' },
+        { initial: '赵', name: '赵鸣', time: '21小时前', stars: '★★★★☆', text: '收藏夹功能好用，按项目分类之后找图快很多。希望以后能支持批量导出收藏列表。' },
+        { initial: '孙', name: '孙可', time: '1天前', stars: '★★★★★', text: '关注了一个巴西摄影师的账号，他拍的菜市场系列每张都像电影截图。Pexels 的创作者主页让找风格变得容易了。' },
+        { initial: '吴', name: '吴迪', time: '1天前', stars: '★★★★☆', text: '整体很好，但偶尔搜一个关键词出来的结果会重复。希望推荐算法再打磨一下，别总是那几张霸屏。' },
+        { initial: '郑', name: '郑欣', time: '1天前', stars: '★★★★★', text: '做播客封面用了 Pexels 的纹理图，叠了一层渐变之后效果很好。免费图库能做到这个品质，没什么可挑的。' },
+        { initial: '黄', name: '黄立', time: '2天前', stars: '★★★★☆', text: '上传审核挺快的，两天就过了。提示也清楚，有一张因为噪点太多被拒，改了之后重新传就通过了。' },
+        { initial: '徐', name: '徐念', time: '2天前', stars: '★★★★★', text: '深夜写稿的时候翻到一张便利店暖光的照片，瞬间就有了氛围。Pexels 的夜间类目做得不错，不是那种刻意的霓虹感。' },
+        { initial: '何', name: '何川', time: '2天前', stars: '★★★★☆', text: '视频片段如果能加一个“适合慢放”的筛选就好了。有些素材节奏本身就很慢，剪的时候不用再调速。' },
+        { initial: '马', name: '马遥', time: '3天前', stars: '★★★★★', text: '自由设计师，给不同行业的客户提案时全靠 Pexels 找情绪板。餐饮、科技、教育，基本都能翻到不刻板的图。' },
+        { initial: '朱', name: '朱砂', time: '3天前', stars: '★★★★☆', text: '贡献者数据面板改版之后清楚多了，能看到哪张图被下载得多。不过希望加上“下载后可能的使用场景”之类的匿名统计。' },
+        { initial: '胡', name: '胡杨', time: '3天前', stars: '★★★★★', text: '第一次用是朋友推荐的，说“你试试这个，不像别的素材站那么假”。用了之后确实，很多照片里的人物表情是放松的，不是那种标准微笑。' },
+        { initial: '郭', name: '郭青', time: '4天前', stars: '★★★★☆', text: '网页版加载速度可以，分类导航也清楚。如果能加一个按颜色筛选的功能就更好了，做品牌视觉的时候很需要。' },
+        { initial: '林', name: '林森', time: '4天前', stars: '★★★★★', text: '参加了上一期摄影挑战，没入选但看到了入选作品，服气。知道差距在哪了，下一期再投。' },
+        { initial: '罗', name: '罗予', time: '5天前', stars: '★★★★☆', text: '用了一年多，下载了几百张图。希望 Pexels 一直保持免费，但也理解平台需要运营成本。如果以后出付费增值功能，只要核心图库不变就行。' }
+    ];
+
+    // ========== 渲染函数 ==========
+    // 渲染精选视频
+    function renderVideos() {
+        const grid = document.getElementById('videoGrid');
+        grid.innerHTML = videoData.map(v => `
+            <div class="video-card hover-card">
+                <div class="video-cover" style="background:${v.cover};">
+                    <div class="play-icon">▶</div>
+                    <span class="video-duration">${v.duration}</span>
+                    <span class="video-rating">★ ${v.rating}</span>
+                </div>
+                <div class="video-info">
+                    <h4>${v.title}</h4>
+                    <p class="plot">${v.plot}</p>
+                    <span class="video-tag">${v.tag}</span>
+                </div>
+            </div>
+        `).join('');
     }
 
-    // 字体加载完成后校准下划线宽度
-    window.addEventListener('load', () => {
-      updateIndicator(document.querySelector('.tab-item.active'));
-    });
+    // 渲染用户评论
+    function renderReviews() {
+        const marquee = document.getElementById('reviewMarquee');
+        marquee.innerHTML = reviewData.map(r => `
+            <div class="review-item">
+                <div class="review-avatar">${r.initial}</div>
+                <div class="review-body">
+                    <div class="review-head">
+                        <span class="review-name">${r.name}</span>
+                        <span class="review-time">${r.time}</span>
+                    </div>
+                    <div class="review-stars">${r.stars}</div>
+                    <div class="review-text">${r.text}</div>
+                </div>
+            </div>
+        `).join('');
+    }
 
-    window.addEventListener('resize', () => {
-      updateIndicator(document.querySelector('.tab-item.active'));
-    });
+    // ========== 交互 ==========
+    // 初始化渲染
+    renderVideos();
+    renderReviews();
 
-    tabItems.forEach(tab => {
-      tab.addEventListener('click', () => {
-        tabItems.forEach(item => {
-          item.classList.remove('active');
-          item.setAttribute('aria-selected', 'false');
+    // 构建与面包屑章节对应的折叠侧边目录。
+    const contentLayout = document.getElementById('content-layout');
+    const sidebar = document.querySelector('.section-sidebar');
+    const sidebarResizer = document.getElementById('sidebar-resizer');
+    const sidebarGroups = Array.from(document.querySelectorAll('[data-sidebar-group]'));
+    const sidebarTargets = [];
+    let activeSidebarGroup = null;
+
+    sidebarGroups.forEach((group, groupIndex) => {
+        const groupToggle = group.querySelector('.section-sidebar__group-toggle');
+        const panel = document.getElementById(groupToggle.getAttribute('aria-controls'));
+        const source = panel.dataset.sidebarSource;
+        const limit = Number(panel.dataset.sidebarLimit) || Infinity;
+        const items = Array.from(document.querySelectorAll(source)).slice(0, limit);
+
+        items.forEach((item, itemIndex) => {
+            const target = item.closest('.feature-card, .video-card, .review-item') || item;
+            target.id ||= `sidebar-item-${groupIndex + 1}-${itemIndex + 1}`;
+            const link = document.createElement('a');
+            link.className = 'section-sidebar__link';
+            link.href = `#${target.id}`;
+            link.textContent = item.textContent.trim();
+            panel.append(link);
+            sidebarTargets.push({ group, link, target });
         });
-        panels.forEach(panel => panel.classList.remove('active'));
 
-        tab.classList.add('active');
-        tab.setAttribute('aria-selected', 'true');
+        if (panel.dataset.sidebarMore) {
+            const link = document.createElement('a');
+            link.className = 'section-sidebar__link';
+            link.href = `#${group.dataset.sectionTarget}`;
+            link.textContent = panel.dataset.sidebarMore;
+            panel.append(link);
+            sidebarTargets.push({
+                group,
+                link,
+                target: document.getElementById(group.dataset.sectionTarget)
+            });
+        }
 
-        const panel = document.getElementById(tab.dataset.panel + '-panel');
-        if (panel) panel.classList.add('active');
-
-        updateIndicator(tab);
-      });
+        groupToggle.addEventListener('click', event => {
+            event.preventDefault();
+            const shouldExpand = groupToggle.getAttribute('aria-expanded') !== 'true';
+            sidebarGroups.forEach(otherGroup => {
+                const otherToggle = otherGroup.querySelector('.section-sidebar__group-toggle');
+                const otherPanel = document.getElementById(otherToggle.getAttribute('aria-controls'));
+                otherToggle.setAttribute('aria-expanded', String(otherGroup === group && shouldExpand));
+                otherPanel.hidden = otherGroup !== group || !shouldExpand;
+            });
+            if (shouldExpand) {
+                document.getElementById(group.dataset.sectionTarget).scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
     });
 
-    // 首屏立即定位下划线，避免等待资源加载
-    updateIndicator(document.querySelector('.tab-item.active'));
-  </script>
-</body>
+    if (sidebarResizer && contentLayout && sidebar) {
+        const minSidebarWidth = 180;
+        const maxSidebarWidth = 420;
+        let dragStartX = 0;
+        let dragStartWidth = 0;
+        let activePointerId = null;
 
+        function setSidebarWidth(width) {
+            const nextWidth = Math.max(minSidebarWidth, Math.min(maxSidebarWidth, width));
+            contentLayout.style.setProperty('--sidebar-width', `${nextWidth}px`);
+            sidebarResizer.setAttribute('aria-valuenow', String(Math.round(nextWidth)));
+        }
+
+        sidebarResizer.addEventListener('pointerdown', event => {
+            if (event.button !== 0 || window.matchMedia('(max-width: 768px)').matches) return;
+            activePointerId = event.pointerId;
+            dragStartX = event.clientX;
+            dragStartWidth = sidebar.getBoundingClientRect().width;
+            sidebarResizer.setPointerCapture(activePointerId);
+            event.preventDefault();
+        });
+
+        sidebarResizer.addEventListener('pointermove', event => {
+            if (event.pointerId !== activePointerId) return;
+            setSidebarWidth(dragStartWidth + event.clientX - dragStartX);
+        });
+
+        const stopResizing = event => {
+            if (event.pointerId !== activePointerId) return;
+            activePointerId = null;
+        };
+        sidebarResizer.addEventListener('pointerup', stopResizing);
+        sidebarResizer.addEventListener('pointercancel', stopResizing);
+
+        sidebarResizer.addEventListener('keydown', event => {
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                event.preventDefault();
+                const direction = event.key === 'ArrowRight' ? 16 : -16;
+                setSidebarWidth(sidebar.getBoundingClientRect().width + direction);
+            }
+        });
+    }
+
+    function updateSidebarSelection() {
+        const sectionThreshold = 190;
+        const currentSectionGroup = sidebarGroups.reduce((current, group) => {
+            const section = document.getElementById(group.dataset.sectionTarget);
+            return section.getBoundingClientRect().top <= sectionThreshold ? group : current;
+        }, sidebarGroups[0]);
+
+        sidebarGroups.forEach(group => {
+            const isActive = group === currentSectionGroup;
+            group.dataset.active = String(isActive);
+            if (isActive) group.querySelector('.section-sidebar__group-toggle').setAttribute('aria-current', 'location');
+            else group.querySelector('.section-sidebar__group-toggle').removeAttribute('aria-current');
+        });
+
+        if (currentSectionGroup && currentSectionGroup !== activeSidebarGroup) {
+            sidebarGroups.forEach(group => {
+                const toggle = group.querySelector('.section-sidebar__group-toggle');
+                const panel = document.getElementById(toggle.getAttribute('aria-controls'));
+                const isOpen = group === currentSectionGroup;
+                toggle.setAttribute('aria-expanded', String(isOpen));
+                panel.hidden = !isOpen;
+            });
+            activeSidebarGroup = currentSectionGroup;
+        }
+
+        const sectionLinks = sidebarTargets.filter(item => item.group === currentSectionGroup);
+        const selectedTarget = sectionLinks.reduce((selected, item) => {
+            return item.target.getBoundingClientRect().top <= sectionThreshold ? item : selected;
+        }, sectionLinks[0]);
+
+        sidebarTargets.forEach(item => {
+            if (item === selectedTarget) item.link.setAttribute('aria-current', 'location');
+            else item.link.removeAttribute('aria-current');
+        });
+    }
+
+    window.addEventListener('scroll', updateSidebarSelection, { passive: true });
+    const reviewMarquee = document.getElementById('reviewMarquee');
+    if (reviewMarquee) reviewMarquee.addEventListener('scroll', updateSidebarSelection, { passive: true });
+    updateSidebarSelection();
+
+    // 评论自动滚动（跑马灯效果，缓慢下移，到底后回到顶部）
+    const marqueeEl = document.getElementById('reviewMarquee');
+    let scrollDirection = 1;
+    setInterval(() => {
+        if (!marqueeEl) return;
+        const maxScroll = marqueeEl.scrollHeight - marqueeEl.clientHeight;
+        if (marqueeEl.scrollTop >= maxScroll - 2) {
+            scrollDirection = -1;
+        } else if (marqueeEl.scrollTop <= 2) {
+            scrollDirection = 1;
+        }
+        marqueeEl.scrollTop += scrollDirection * 0.6;
+    }, 40);
+</script>
+
+<!-- 页面插入规则：底部脚本 -->
+<script charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js"></script>
+<script>if (window.LA && typeof window.LA.init === "function") window.LA.init({id:"3RsaqZXvo0cuzLN9",ck:"3RsaqZXvo0cuzLN9"});</script>
+
+</body>
 </html>
